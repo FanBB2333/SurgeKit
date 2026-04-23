@@ -1,13 +1,17 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { open as openDialog, save as saveDialog } from "@tauri-apps/plugin-dialog";
 import { parseConf, readConf, serializeConf, writeConf } from "./api";
 import { emptyConfig, SurgeConfig } from "./types";
 import { SAMPLE_CONF } from "./sample";
+import { useHistory } from "./useHistory";
+import { basename, dropRecent, loadRecent, pushRecent } from "./recent";
 import { KVTable } from "./components/KVTable";
 import { NamedList } from "./components/NamedList";
 import { RulesEditor } from "./components/RulesEditor";
 import { RuleTester } from "./components/RuleTester";
 import { RawPreview } from "./components/RawPreview";
+import { ConfirmDialog } from "./components/ConfirmDialog";
+import { RecentMenu } from "./components/RecentMenu";
 
 type TabId =
   | "general"
@@ -29,27 +33,43 @@ const TABS: { id: TabId; label: string; hint?: (cfg: SurgeConfig) => string | nu
 ];
 
 export default function App() {
-  const [config, setConfig] = useState<SurgeConfig>(emptyConfig);
+  const history = useHistory<SurgeConfig>(emptyConfig());
+  const config = history.state;
+
   const [path, setPath] = useState<string | null>(null);
-  const [dirty, setDirty] = useState(false);
+  const [savedHash, setSavedHash] = useState<string>("");
   const [tab, setTab] = useState<TabId>("general");
   const [showPreview, setShowPreview] = useState(true);
   const [highlight, setHighlight] = useState<number | null>(null);
   const [toast, setToast] = useState<string | null>(null);
+  const [recent, setRecent] = useState<string[]>([]);
+  const [pending, setPending] = useState<null | { title: string; message: string; run: () => void }>(
+    null
+  );
 
   useEffect(() => {
-    parseConf(SAMPLE_CONF).then(setConfig);
+    setRecent(loadRecent());
+    parseConf(SAMPLE_CONF).then((cfg) => {
+      history.reset(cfg);
+      setSavedHash(JSON.stringify(cfg));
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  const dirty = useMemo(
+    () => JSON.stringify(config) !== savedHash,
+    [config, savedHash]
+  );
 
   const flash = (msg: string) => {
     setToast(msg);
     setTimeout(() => setToast(null), 1800);
   };
 
-  const mutate = (next: SurgeConfig) => {
-    setConfig(next);
-    setDirty(true);
-  };
+  const mutate = useCallback(
+    (next: SurgeConfig) => history.set(next),
+    [history]
+  );
 
   const policies = useMemo(() => {
     const set = new Set<string>(["DIRECT", "REJECT"]);
@@ -58,19 +78,44 @@ export default function App() {
     return Array.from(set);
   }, [config.proxy, config.proxy_group]);
 
-  const onOpen = async () => {
-    const selected = await openDialog({
-      multiple: false,
-      filters: [{ name: "Surge Config", extensions: ["conf", "txt"] }],
-    });
-    if (typeof selected !== "string") return;
-    const text = await readConf(selected);
-    const cfg = await parseConf(text);
-    setConfig(cfg);
-    setPath(selected);
-    setDirty(false);
-    flash("已打开配置");
+  const confirmIfDirty = (title: string, message: string, run: () => void) => {
+    if (dirty) {
+      setPending({ title, message, run });
+    } else {
+      run();
+    }
   };
+
+  const doOpenPath = async (selected: string) => {
+    try {
+      const text = await readConf(selected);
+      const cfg = await parseConf(text);
+      history.reset(cfg);
+      setPath(selected);
+      setSavedHash(JSON.stringify(cfg));
+      setRecent(pushRecent(selected));
+      flash(`已打开 ${basename(selected)}`);
+    } catch (e) {
+      flash(`打开失败: ${e}`);
+    }
+  };
+
+  const onOpen = async () => {
+    confirmIfDirty("丢弃未保存的修改？", "当前配置有未保存的改动。", async () => {
+      const selected = await openDialog({
+        multiple: false,
+        filters: [{ name: "Surge Config", extensions: ["conf", "txt"] }],
+      });
+      if (typeof selected !== "string") return;
+      await doOpenPath(selected);
+    });
+  };
+
+  const onPickRecent = (p: string) => {
+    confirmIfDirty("丢弃未保存的修改？", "当前配置有未保存的改动。", () => doOpenPath(p));
+  };
+
+  const onRemoveRecent = (p: string) => setRecent(dropRecent(p));
 
   const onSave = async (saveAs = false) => {
     let target = path;
@@ -82,22 +127,57 @@ export default function App() {
       if (typeof picked !== "string") return;
       target = picked;
     }
-    const text = await serializeConf(config);
-    await writeConf(target, text);
-    setPath(target);
-    setDirty(false);
-    flash("已保存");
+    try {
+      const text = await serializeConf(config);
+      await writeConf(target, text);
+      setPath(target);
+      setSavedHash(JSON.stringify(config));
+      setRecent(pushRecent(target));
+      flash("已保存");
+    } catch (e) {
+      flash(`保存失败: ${e}`);
+    }
   };
 
-  const onLoadSample = async () => {
-    const cfg = await parseConf(SAMPLE_CONF);
-    setConfig(cfg);
-    setPath(null);
-    setDirty(false);
-    flash("已载入示例");
+  const onLoadSample = () => {
+    confirmIfDirty("载入示例？", "当前配置有未保存的改动。", async () => {
+      const cfg = await parseConf(SAMPLE_CONF);
+      history.reset(cfg);
+      setPath(null);
+      setSavedHash(JSON.stringify(cfg));
+      flash("已载入示例");
+    });
   };
 
-  const fileBaseName = path ? path.split("/").pop() : "未命名配置";
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const meta = e.metaKey || e.ctrlKey;
+      if (!meta) return;
+      if (e.key === "s" || e.key === "S") {
+        e.preventDefault();
+        void onSave(e.shiftKey);
+      } else if (e.key === "o" || e.key === "O") {
+        e.preventDefault();
+        void onOpen();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [path, dirty, config, savedHash]);
+
+  useEffect(() => {
+    const onBefore = (e: BeforeUnloadEvent) => {
+      if (dirty) {
+        e.preventDefault();
+        e.returnValue = "";
+      }
+    };
+    window.addEventListener("beforeunload", onBefore);
+    return () => window.removeEventListener("beforeunload", onBefore);
+  }, [dirty]);
+
+  const fileBaseName = path ? basename(path) : "未命名配置";
 
   return (
     <div className="h-full flex flex-col text-ink-900 dark:text-ink-100">
@@ -115,12 +195,49 @@ export default function App() {
           {dirty && <span className="text-accent"> •</span>}
         </div>
         <div className="flex-1" />
+
+        <div className="flex items-center">
+          <button
+            className="btn-ghost h-8 w-8 rounded-md inline-flex items-center justify-center text-ink-500 hover:text-ink-900 dark:hover:text-white disabled:opacity-30 disabled:hover:text-ink-500"
+            onClick={history.undo}
+            disabled={!history.canUndo}
+            title="撤销 (⌘Z)"
+          >
+            ↶
+          </button>
+          <button
+            className="btn-ghost h-8 w-8 rounded-md inline-flex items-center justify-center text-ink-500 hover:text-ink-900 dark:hover:text-white disabled:opacity-30 disabled:hover:text-ink-500"
+            onClick={history.redo}
+            disabled={!history.canRedo}
+            title="重做 (⌘⇧Z)"
+          >
+            ↷
+          </button>
+        </div>
+
+        <div className="w-px h-5 bg-ink-200 dark:bg-ink-800 mx-1" />
+
         <button className="btn" onClick={onLoadSample} title="载入示例">
           示例
         </button>
-        <button className="btn" onClick={onOpen}>打开</button>
-        <button className="btn" onClick={() => onSave(false)}>保存</button>
-        <button className="btn btn-primary" onClick={() => onSave(true)}>另存为</button>
+        <div className="flex items-stretch">
+          <button className="btn rounded-r-none" onClick={onOpen} title="打开 (⌘O)">
+            打开
+          </button>
+          <div className="border-l-0 border border-ink-200 dark:border-ink-700 rounded-r-md bg-white dark:bg-ink-800 flex items-center">
+            <RecentMenu
+              recent={recent}
+              onPick={onPickRecent}
+              onRemove={onRemoveRecent}
+            />
+          </div>
+        </div>
+        <button className="btn" onClick={() => onSave(false)} title="保存 (⌘S)">
+          保存
+        </button>
+        <button className="btn btn-primary" onClick={() => onSave(true)} title="另存为 (⌘⇧S)">
+          另存为
+        </button>
         <button
           className="btn btn-ghost text-ink-500"
           onClick={() => setShowPreview((v) => !v)}
@@ -234,7 +351,7 @@ export default function App() {
               <>
                 <h2 className="text-base font-semibold">规则测试</h2>
                 <p className="text-sm text-ink-500">
-                  对当前规则列表按顺序匹配，定位到第一条命中项。IP-CIDR 需要输入纯 IP；GEOIP 使用 <span className="chip">geoip:CN</span> 形式测试
+                  对当前规则列表按顺序匹配，定位到第一条命中项
                 </p>
                 <RuleTester
                   rules={config.rule}
@@ -280,6 +397,20 @@ export default function App() {
           {toast}
         </div>
       )}
+
+      <ConfirmDialog
+        open={!!pending}
+        title={pending?.title ?? ""}
+        message={pending?.message ?? ""}
+        confirmText="丢弃并继续"
+        danger
+        onConfirm={() => {
+          const p = pending;
+          setPending(null);
+          p?.run();
+        }}
+        onCancel={() => setPending(null)}
+      />
     </div>
   );
 }
