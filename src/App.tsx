@@ -6,14 +6,18 @@ import { SAMPLE_CONF } from "./sample";
 import { useHistory } from "./useHistory";
 import { basename, dropRecent, loadRecent, pushRecent } from "./recent";
 import { KVTable } from "./components/KVTable";
-import { NamedList } from "./components/NamedList";
+import { ProxyEditor } from "./components/ProxyEditor";
+import { ProxyGroupEditor } from "./components/ProxyGroupEditor";
 import { RulesEditor } from "./components/RulesEditor";
 import { RuleTester } from "./components/RuleTester";
 import { RawPreview } from "./components/RawPreview";
 import { ConfirmDialog } from "./components/ConfirmDialog";
 import { RecentMenu } from "./components/RecentMenu";
 import { IssuesBanner } from "./components/IssuesBanner";
+import { ThemeSwitch } from "./components/ThemeSwitch";
+import { RuleSetsPanel, type RuleSetBinding } from "./components/RuleSetsPanel";
 import { validate } from "./validate";
+import { useTheme } from "./theme";
 
 type TabId =
   | "general"
@@ -48,6 +52,8 @@ export default function App() {
   const [pending, setPending] = useState<null | { title: string; message: string; run: () => void }>(
     null
   );
+  const [ruleSets, setRuleSets] = useState<RuleSetBinding[]>([]);
+  const theme = useTheme();
 
   useEffect(() => {
     setRecent(loadRecent());
@@ -83,11 +89,27 @@ export default function App() {
   };
 
   const policies = useMemo(() => {
-    const set = new Set<string>(["DIRECT", "REJECT"]);
+    const set = new Set<string>(["DIRECT", "REJECT", "REJECT-TINYGIF", "REJECT-DROP"]);
     config.proxy.forEach((p) => set.add(p.name));
     config.proxy_group.forEach((g) => set.add(g.name));
     return Array.from(set);
   }, [config.proxy, config.proxy_group]);
+
+  const referencedRuleSets = useMemo(() => {
+    const set = new Set<string>();
+    config.rule.forEach((r) => {
+      if (r.type === "RULE-SET" && r.value.trim()) set.add(r.value.trim());
+    });
+    return Array.from(set);
+  }, [config.rule]);
+
+  const ruleSetMap = useMemo(() => {
+    const out: Record<string, import("./types").RuleItem[]> = {};
+    for (const b of ruleSets) {
+      if (!b.error) out[b.ref] = b.rules;
+    }
+    return out;
+  }, [ruleSets]);
 
   const confirmIfDirty = (title: string, message: string, run: () => void) => {
     if (dirty) {
@@ -280,6 +302,7 @@ export default function App() {
         >
           {showPreview ? "隐藏预览" : "显示预览"}
         </button>
+        <ThemeSwitch mode={theme.mode} onChange={theme.setMode} />
       </header>
 
       {/* Body */}
@@ -350,26 +373,23 @@ export default function App() {
             {tab === "proxy" && (
               <>
                 <h2 className="text-base font-semibold">[Proxy]</h2>
-                <p className="text-sm text-ink-500">代理节点。右侧保存节点定义原文（ss, vmess, trojan 等）</p>
+                <p className="text-sm text-ink-500">代理节点。支持结构化编辑与原文切换</p>
                 <IssuesBanner issues={issues} scope="proxy" />
-                <NamedList
-                  label="节点"
+                <ProxyEditor
                   items={config.proxy}
                   onChange={(proxy) => mutate({ ...config, proxy })}
-                  rawPlaceholder="ss, example.com, 443, encrypt-method=aes-256-gcm, password=xxx"
                 />
               </>
             )}
             {tab === "group" && (
               <>
                 <h2 className="text-base font-semibold">[Proxy Group]</h2>
-                <p className="text-sm text-ink-500">策略组：select / url-test / fallback / load-balance</p>
+                <p className="text-sm text-ink-500">策略组：select / url-test / fallback / load-balance，成员可从节点/策略组下拉选择</p>
                 <IssuesBanner issues={issues} scope="group" />
-                <NamedList
-                  label="策略组"
+                <ProxyGroupEditor
                   items={config.proxy_group}
+                  availablePolicies={policies}
                   onChange={(proxy_group) => mutate({ ...config, proxy_group })}
-                  rawPlaceholder="select, HK-Node, US-Node, DIRECT"
                 />
               </>
             )}
@@ -392,7 +412,16 @@ export default function App() {
                 <p className="text-sm text-ink-500">
                   对当前规则列表按顺序匹配，定位到第一条命中项
                 </p>
-                <RuleTester rules={config.rule} onJumpTo={jumpToRule} />
+                <RuleSetsPanel
+                  referenced={referencedRuleSets}
+                  bindings={ruleSets}
+                  onChange={setRuleSets}
+                />
+                <RuleTester
+                  rules={config.rule}
+                  ruleSets={ruleSetMap}
+                  onJumpTo={jumpToRule}
+                />
               </>
             )}
             {tab === "other" && (

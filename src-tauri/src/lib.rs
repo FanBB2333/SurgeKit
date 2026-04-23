@@ -1,6 +1,7 @@
 mod parser;
 mod rule_tester;
 
+use std::collections::HashMap;
 use std::fs;
 
 use parser::{RuleItem, SurgeConfig};
@@ -27,8 +28,19 @@ fn write_conf(path: String, content: String) -> Result<(), String> {
 }
 
 #[tauri::command]
-fn test_rules(rules: Vec<RuleItem>, input: String) -> MatchResult {
-    rule_tester::test(&rules, &input)
+fn test_rules(
+    rules: Vec<RuleItem>,
+    input: String,
+    rule_sets: Option<HashMap<String, Vec<RuleItem>>>,
+) -> MatchResult {
+    let sets = rule_sets.unwrap_or_default();
+    rule_tester::test_with_sets(&rules, &input, &sets)
+}
+
+#[tauri::command]
+fn load_rule_set(path: String) -> Result<Vec<RuleItem>, String> {
+    let text = fs::read_to_string(&path).map_err(|e| format!("read failed: {}", e))?;
+    Ok(parser::parse_rule_set(&text))
 }
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
@@ -42,7 +54,8 @@ pub fn run() {
             serialize_conf,
             read_conf,
             write_conf,
-            test_rules
+            test_rules,
+            load_rule_set
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

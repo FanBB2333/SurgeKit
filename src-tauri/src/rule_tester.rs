@@ -1,3 +1,5 @@
+use std::collections::HashMap;
+
 use serde::{Deserialize, Serialize};
 
 use crate::parser::RuleItem;
@@ -303,13 +305,10 @@ fn parse_input(raw: &str) -> TestInput {
     out
 }
 
-pub fn test(rules: &[RuleItem], input: &str) -> MatchResult {
-    let parsed = parse_input(input);
-
-    for (idx, rule) in rules.iter().enumerate() {
-        let t = rule.rule_type.as_str();
-        let v = rule.value.as_str();
-        let hit: Option<String> = match t {
+fn match_single(rule: &RuleItem, parsed: &TestInput) -> Option<String> {
+    let t = rule.rule_type.as_str();
+    let v = rule.value.as_str();
+    match t {
             "DOMAIN" => (parsed.host.eq_ignore_ascii_case(v))
                 .then(|| format!("host equals {}", v)),
             "DOMAIN-SUFFIX" => host_matches_suffix(&parsed.host, v)
@@ -355,11 +354,58 @@ pub fn test(rules: &[RuleItem], input: &str) -> MatchResult {
                 .geoip_tag
                 .as_ref()
                 .and_then(|g| (g == &v.to_ascii_uppercase()).then(|| format!("geoip = {}", v))),
-            "RULE-SET" => None, // External; cannot evaluate locally
+            "RULE-SET" => None, // Handled at a higher level
             "FINAL" => Some("fallthrough to FINAL".to_string()),
             _ => None,
-        };
-        if let Some(reason) = hit {
+    }
+}
+
+#[cfg(test)]
+pub fn test(rules: &[RuleItem], input: &str) -> MatchResult {
+    test_with_sets(rules, input, &HashMap::new())
+}
+
+/// Like `test`, but for RULE-SET entries the caller can provide a map from the
+/// rule's value (the set reference) to a list of parsed sub-rules. Sub-rules
+/// without a policy inherit the parent RULE-SET's policy.
+pub fn test_with_sets(
+    rules: &[RuleItem],
+    input: &str,
+    sets: &HashMap<String, Vec<RuleItem>>,
+) -> MatchResult {
+    let parsed = parse_input(input);
+    let mut had_unresolved_set = false;
+
+    for (idx, rule) in rules.iter().enumerate() {
+        if rule.rule_type == "RULE-SET" {
+            match sets.get(&rule.value) {
+                Some(sub_rules) => {
+                    for (sub_idx, sub) in sub_rules.iter().enumerate() {
+                        if let Some(reason) = match_single(sub, &parsed) {
+                            // Promote to parent's policy
+                            let mut merged = sub.clone();
+                            merged.policy = rule.policy.clone();
+                            return MatchResult {
+                                matched: true,
+                                index: Some(idx),
+                                rule: Some(merged),
+                                reason: format!(
+                                    "{} (RULE-SET {} #{})",
+                                    reason,
+                                    rule.value,
+                                    sub_idx + 1
+                                ),
+                            };
+                        }
+                    }
+                }
+                None => {
+                    had_unresolved_set = true;
+                }
+            }
+            continue;
+        }
+        if let Some(reason) = match_single(rule, &parsed) {
             return MatchResult {
                 matched: true,
                 index: Some(idx),
@@ -369,10 +415,15 @@ pub fn test(rules: &[RuleItem], input: &str) -> MatchResult {
         }
     }
 
+    let reason = if had_unresolved_set {
+        "no rule matched. Some RULE-SET entries were unresolved — load them in the tester to include."
+    } else {
+        "no rule matched (no FINAL present)"
+    };
     MatchResult {
         matched: false,
         index: None,
         rule: None,
-        reason: "no rule matched (no FINAL present, or only RULE-SET entries)".to_string(),
+        reason: reason.to_string(),
     }
 }

@@ -3,7 +3,11 @@
 @tailwind utilities;
 
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
+}
+
+.dark {
+  color-scheme: dark;
 }
 
 html,
@@ -17,74 +21,51 @@ body {
   @apply bg-ink-50 text-ink-900 font-sans antialiased;
 }
 
-@media (prefers-color-scheme: dark) {
-  body {
-    @apply bg-ink-950 text-ink-100;
-  }
+.dark body {
+  @apply bg-ink-950 text-ink-100;
 }
 
 @layer components {
   .btn {
     @apply inline-flex items-center gap-1.5 px-3 h-8 rounded-md text-sm font-medium
            bg-white border border-ink-200 text-ink-800 hover:bg-ink-50
-           active:scale-[0.98] transition;
+           active:scale-[0.98] transition
+           dark:bg-ink-800 dark:border-ink-700 dark:text-ink-100 dark:hover:bg-ink-700;
   }
   .btn-primary {
-    @apply bg-accent text-white border-transparent hover:bg-accent-hover;
+    @apply bg-accent text-white border-transparent hover:bg-accent-hover
+           dark:bg-accent dark:border-transparent dark:text-white dark:hover:bg-accent-hover;
   }
   .btn-ghost {
-    @apply bg-transparent border-transparent hover:bg-ink-100;
+    @apply bg-transparent border-transparent hover:bg-ink-100
+           dark:bg-transparent dark:border-transparent dark:hover:bg-ink-800;
   }
   .input {
     @apply w-full h-8 px-2.5 rounded-md border border-ink-200 bg-white
            text-sm text-ink-900 placeholder-ink-400
-           focus:outline-none focus:ring-2 focus:ring-accent/30 focus:border-accent;
+           focus:outline-none focus:ring-2 focus:ring-accent/30 focus:border-accent
+           dark:bg-ink-900 dark:border-ink-700 dark:text-ink-100 dark:placeholder-ink-500;
   }
   .input-mono {
     @apply font-mono text-[13px];
   }
   .card {
-    @apply bg-white border border-ink-200 rounded-lg shadow-card;
+    @apply bg-white border border-ink-200 rounded-lg shadow-card
+           dark:bg-ink-900 dark:border-ink-800;
   }
   .section-title {
     @apply text-xs font-semibold uppercase tracking-wider text-ink-500;
   }
   .chip {
     @apply inline-flex items-center h-5 px-1.5 rounded text-[11px] font-medium
-           bg-ink-100 text-ink-700 font-mono;
+           bg-ink-100 text-ink-700 font-mono
+           dark:bg-ink-800 dark:text-ink-200;
   }
   .chip-accent {
-    @apply bg-accent-soft text-accent;
+    @apply bg-accent-soft text-accent dark:bg-accent/15 dark:text-accent;
   }
 }
 
-@media (prefers-color-scheme: dark) {
-  @layer components {
-    .btn {
-      @apply bg-ink-800 border-ink-700 text-ink-100 hover:bg-ink-700;
-    }
-    .btn-primary {
-      @apply bg-accent text-white border-transparent hover:bg-accent-hover;
-    }
-    .btn-ghost {
-      @apply bg-transparent border-transparent hover:bg-ink-800;
-    }
-    .input {
-      @apply bg-ink-900 border-ink-700 text-ink-100 placeholder-ink-500;
-    }
-    .card {
-      @apply bg-ink-900 border-ink-800;
-    }
-    .chip {
-      @apply bg-ink-800 text-ink-200;
-    }
-    .chip-accent {
-      @apply bg-accent/15 text-accent;
-    }
-  }
-}
-
-/* Remove default focus ring doubling */
 *:focus {
   outline: none;
 }

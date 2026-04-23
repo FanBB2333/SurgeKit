@@ -15,5 +15,10 @@ export const writeConf = (path: string, content: string): Promise<void> =>
 
 export const testRules = (
   rules: RuleItem[],
-  input: string
-): Promise<MatchResult> => invoke("test_rules", { rules, input });
+  input: string,
+  ruleSets?: Record<string, RuleItem[]>
+): Promise<MatchResult> =>
+  invoke("test_rules", { rules, input, ruleSets: ruleSets ?? null });
+
+export const loadRuleSet = (path: string): Promise<RuleItem[]> =>
+  invoke("load_rule_set", { path });

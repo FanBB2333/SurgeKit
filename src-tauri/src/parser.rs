@@ -208,6 +208,46 @@ pub fn parse(input: &str) -> SurgeConfig {
     cfg
 }
 
+/// Parse a Surge rule-set file. Lines are rules *without* the policy column.
+/// Each line looks like `DOMAIN-SUFFIX,example.com` or `IP-CIDR,10.0.0.0/8,no-resolve`.
+/// The policy is filled by the caller at match time from the RULE-SET line, so
+/// we store an empty policy here.
+pub fn parse_rule_set(input: &str) -> Vec<RuleItem> {
+    let mut out = Vec::new();
+    for raw_line in input.lines() {
+        let (content, comment) = strip_comment(raw_line);
+        let content = content.trim();
+        if content.is_empty() {
+            continue;
+        }
+        let parts: Vec<&str> = content.split(',').map(|p| p.trim()).collect();
+        if parts.is_empty() {
+            continue;
+        }
+        let rule_type = parts[0].to_uppercase();
+        let (value, options_start) = if rule_type == "FINAL" {
+            (String::new(), 1usize)
+        } else if parts.len() < 2 {
+            continue;
+        } else {
+            (parts[1].to_string(), 2usize)
+        };
+        let options = parts
+            .iter()
+            .skip(options_start)
+            .map(|s| s.to_string())
+            .collect();
+        out.push(RuleItem {
+            rule_type,
+            value,
+            policy: String::new(),
+            options,
+            comment: comment.map(|c| c.to_string()),
+        });
+    }
+    out
+}
+
 pub fn serialize(cfg: &SurgeConfig) -> String {
     let mut out = String::new();
 

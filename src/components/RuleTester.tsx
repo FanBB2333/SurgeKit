@@ -4,6 +4,7 @@ import { MatchResult, RuleItem } from "../types";
 
 interface Props {
   rules: RuleItem[];
+  ruleSets?: Record<string, RuleItem[]>;
   onJumpTo: (index: number) => void;
 }
 
@@ -25,7 +26,7 @@ const TOKEN_HINTS: { token: string; desc: string }[] = [
   { token: "geoip:CN", desc: "GEOIP 标签" },
 ];
 
-export function RuleTester({ rules, onJumpTo }: Props) {
+export function RuleTester({ rules, ruleSets, onJumpTo }: Props) {
   const [input, setInput] = useState("");
   const [result, setResult] = useState<MatchResult | null>(null);
   const [history, setHistory] = useState<{ q: string; r: MatchResult }[]>([]);
@@ -34,7 +35,7 @@ export function RuleTester({ rules, onJumpTo }: Props) {
   const run = async (value?: string) => {
     const q = (value ?? input).trim();
     if (!q) return;
-    const r = await testRules(rules, q);
+    const r = await testRules(rules, q, ruleSets);
     setResult(r);
     setHistory((h) => [{ q, r }, ...h].slice(0, 8));
   };
