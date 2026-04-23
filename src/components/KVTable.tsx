@@ -33,7 +33,7 @@ export function KVTable({ rows, onChange, keyPlaceholder = "key", valuePlacehold
           {rows.length === 0 && (
             <tr>
               <td colSpan={3} className="text-center py-8 text-ink-400">
-                暂无字段，点击下方 + 添加
+                No entries — click + Add below
               </td>
             </tr>
           )}
@@ -63,7 +63,7 @@ export function KVTable({ rows, onChange, keyPlaceholder = "key", valuePlacehold
                   size="icon"
                   className="text-ink-400 hover:text-red-500 w-7 h-7"
                   onClick={() => remove(i)}
-                  title="删除"
+                  title="Remove"
                 >
                   <X className="h-3.5 w-3.5" />
                 </Button>
@@ -74,7 +74,7 @@ export function KVTable({ rows, onChange, keyPlaceholder = "key", valuePlacehold
       </table>
       <CardFooter>
         <Button variant="ghost" size="sm" className="text-ink-500" onClick={add}>
-          + 添加字段
+          + Add field
         </Button>
       </CardFooter>
     </Card>

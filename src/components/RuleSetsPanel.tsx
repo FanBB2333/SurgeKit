@@ -53,14 +53,14 @@ export function RuleSetsPanel({ referenced, bindings, onChange }: Props) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>RULE-SET 绑定</CardTitle>
+        <CardTitle>RULE-SET Bindings</CardTitle>
         <Badge variant="default" className="ml-1">
-          {bindings.length}/{referenced.length} 已加载
+          {bindings.length}/{referenced.length} loaded
         </Badge>
       </CardHeader>
       <CardContent className="space-y-1">
         <p className="text-xs text-ink-500 pb-1">
-          将外部规则集映射到本地 .list 文件，测试时会展开匹配。
+          Map external rule sets to local .list files for local matching during tests.
         </p>
         <ul className="space-y-0">
           {referenced.map((ref) => {
@@ -77,27 +77,27 @@ export function RuleSetsPanel({ referenced, bindings, onChange }: Props) {
                 {b ? (
                   <>
                     {b.error ? (
-                      <span className="text-xs text-red-500" title={b.error}>加载失败</span>
+                      <span className="text-xs text-red-500" title={b.error}>Load failed</span>
                     ) : (
-                      <span className="text-xs text-ink-500">{b.rules.length} 条规则</span>
+                      <span className="text-xs text-ink-500">{b.rules.length} rules</span>
                     )}
                     <span className="text-xs text-ink-400 font-mono truncate max-w-[200px]" title={b.path}>
                       {basename(b.path)}
                     </span>
-                    <Button variant="ghost" size="sm" onClick={() => setBinding(ref)}>替换</Button>
+                    <Button variant="ghost" size="sm" onClick={() => setBinding(ref)}>Replace</Button>
                     <Button
                       variant="ghost"
                       size="icon"
                       className="w-6 h-6 text-ink-400 hover:text-red-500"
                       onClick={() => clear(ref)}
-                      title="清除绑定"
+                      title="Clear binding"
                     >
                       <X className="h-3.5 w-3.5" />
                     </Button>
                   </>
                 ) : (
                   <Button variant="ghost" size="sm" className="text-accent" onClick={() => setBinding(ref)}>
-                    加载 .list…
+                    Load .list…
                   </Button>
                 )}
               </li>

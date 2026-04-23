@@ -48,7 +48,7 @@ export function ProxyGroupEditor({ items, availablePolicies, onChange }: Props) 
   return (
     <div className="space-y-2">
       {items.length === 0 && (
-        <Card className="py-10 text-center text-ink-400 text-sm">暂无策略组</Card>
+        <Card className="py-10 text-center text-ink-400 text-sm">No policy groups yet</Card>
       )}
       {items.map((it, i) => {
         const g = parseGroupRaw(it.raw);
@@ -98,7 +98,7 @@ export function ProxyGroupEditor({ items, availablePolicies, onChange }: Props) 
                 mono
                 className="w-[220px] flex-none"
                 value={it.name}
-                placeholder="策略组名"
+                placeholder="group name"
                 onChange={(e) => update(i, { name: e.target.value })}
               />
               <span className="text-ink-400">=</span>
@@ -132,7 +132,7 @@ export function ProxyGroupEditor({ items, availablePolicies, onChange }: Props) 
                 onClick={() => toggleRaw(i)}
               >
                 {showRaw ? <AlignLeft className="h-3.5 w-3.5" /> : <Code2 className="h-3.5 w-3.5" />}
-                {showRaw ? "结构化" : "原文"}
+                {showRaw ? "Structured" : "Raw"}
               </Button>
               <Button
                 variant="ghost"
@@ -147,7 +147,7 @@ export function ProxyGroupEditor({ items, availablePolicies, onChange }: Props) 
             {!showRaw && (
               <div className="pl-[232px] space-y-2.5">
                 <div>
-                  <div className="text-xs text-ink-500 mb-1.5">成员</div>
+                  <div className="text-xs text-ink-500 mb-1.5">Members</div>
                   <div className="flex flex-wrap gap-1.5 items-center">
                     {g.members.map((m, mi) => (
                       <span
@@ -158,27 +158,27 @@ export function ProxyGroupEditor({ items, availablePolicies, onChange }: Props) 
                             ? "bg-amber-50 text-amber-700 border border-amber-200 dark:bg-amber-400/10 dark:text-amber-300 dark:border-amber-400/30"
                             : "bg-ink-100 text-ink-800 dark:bg-ink-800 dark:text-ink-100"
                         )}
-                        title={unresolved.has(m) ? "未解析：在 Proxy 或 Proxy Group 中未定义" : undefined}
+                        title={unresolved.has(m) ? "Unresolved: not defined in Proxy or Proxy Group" : undefined}
                       >
                         {m}
                         <button
                           className="w-5 h-5 rounded hover:bg-ink-200 dark:hover:bg-ink-700 text-ink-400 hover:text-ink-700 dark:hover:text-white flex items-center justify-center"
                           onClick={() => moveMember(mi, -1)}
-                          title="前移"
+                          title="Move left"
                         >
                           <ArrowLeft className="h-3 w-3" />
                         </button>
                         <button
                           className="w-5 h-5 rounded hover:bg-ink-200 dark:hover:bg-ink-700 text-ink-400 hover:text-ink-700 dark:hover:text-white flex items-center justify-center"
                           onClick={() => moveMember(mi, 1)}
-                          title="后移"
+                          title="Move right"
                         >
                           <ArrowRight className="h-3 w-3" />
                         </button>
                         <button
                           className="w-5 h-5 rounded hover:bg-red-100 dark:hover:bg-red-500/20 text-ink-400 hover:text-red-600 flex items-center justify-center"
                           onClick={() => removeMember(mi)}
-                          title="移除"
+                          title="Remove"
                         >
                           <X className="h-3 w-3" />
                         </button>
@@ -188,7 +188,7 @@ export function ProxyGroupEditor({ items, availablePolicies, onChange }: Props) 
                       mono
                       className="w-[200px] h-7"
                       list={`policy-list-${i}`}
-                      placeholder="+ 添加成员"
+                      placeholder="+ Add member"
                       value={newMember[i] ?? ""}
                       onChange={(e) => setNewMember((m) => ({ ...m, [i]: e.target.value }))}
                       onKeyDown={(e) => {
@@ -212,7 +212,7 @@ export function ProxyGroupEditor({ items, availablePolicies, onChange }: Props) 
 
                 <div>
                   <div className="flex items-center gap-2 mb-1.5">
-                    <div className="text-xs text-ink-500">参数</div>
+                    <div className="text-xs text-ink-500">Parameters</div>
                     {hintParams.length > 0 && (
                       <div className="flex gap-1 flex-wrap">
                         {hintParams.map((h) => (
@@ -259,7 +259,7 @@ export function ProxyGroupEditor({ items, availablePolicies, onChange }: Props) 
                     </div>
                   )}
                   <Button variant="ghost" size="sm" className="text-xs text-ink-500 mt-1" onClick={() => addParam()}>
-                    + 自定义参数
+                    + Custom parameter
                   </Button>
                 </div>
               </div>
@@ -268,7 +268,7 @@ export function ProxyGroupEditor({ items, availablePolicies, onChange }: Props) 
         );
       })}
       <Button variant="ghost" className="text-ink-500" onClick={add}>
-        + 添加策略组
+        + Add Policy Group
       </Button>
     </div>
   );

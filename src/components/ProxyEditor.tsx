@@ -46,7 +46,7 @@ export function ProxyEditor({ items, onChange }: Props) {
   return (
     <div className="space-y-2">
       {items.length === 0 && (
-        <Card className="py-10 text-center text-ink-400 text-sm">暂无节点</Card>
+        <Card className="py-10 text-center text-ink-400 text-sm">No proxies yet</Card>
       )}
       {items.map((it, i) => {
         const p = parseProxyRaw(it.raw);
@@ -74,7 +74,7 @@ export function ProxyEditor({ items, onChange }: Props) {
                 mono
                 className="w-[220px] flex-none"
                 value={it.name}
-                placeholder="节点名"
+                placeholder="proxy name"
                 onChange={(e) => update(i, { name: e.target.value })}
               />
               <span className="text-ink-400">=</span>
@@ -111,7 +111,7 @@ export function ProxyEditor({ items, onChange }: Props) {
                       />
                     </>
                   )}
-                  {standalone && <div className="flex-1 text-ink-400 text-sm">无需 host/port</div>}
+                  {standalone && <div className="flex-1 text-ink-400 text-sm">No host/port needed</div>}
                 </>
               ) : (
                 <Input
@@ -126,17 +126,17 @@ export function ProxyEditor({ items, onChange }: Props) {
                 size="sm"
                 className="text-xs text-ink-500 hover:text-accent flex-none"
                 onClick={() => toggleRaw(i)}
-                title="切换原文编辑"
+                title="Toggle raw edit"
               >
                 {showRaw ? <AlignLeft className="h-3.5 w-3.5" /> : <Code2 className="h-3.5 w-3.5" />}
-                {showRaw ? "结构化" : "原文"}
+                {showRaw ? "Structured" : "Raw"}
               </Button>
               <Button
                 variant="ghost"
                 size="icon"
                 className="text-ink-400 hover:text-red-500 w-7 h-8 flex-none"
                 onClick={() => remove(i)}
-                title="删除"
+                title="Remove"
               >
                 <X className="h-3.5 w-3.5" />
               </Button>
@@ -172,7 +172,7 @@ export function ProxyEditor({ items, onChange }: Props) {
                   </div>
                 ))}
                 <Button variant="ghost" size="sm" className="text-xs text-ink-500" onClick={addParam}>
-                  + 参数
+                  + Add parameter
                 </Button>
               </div>
             )}
@@ -180,7 +180,7 @@ export function ProxyEditor({ items, onChange }: Props) {
         );
       })}
       <Button variant="ghost" className="text-ink-500" onClick={add}>
-        + 添加节点
+        + Add Proxy
       </Button>
     </div>
   );

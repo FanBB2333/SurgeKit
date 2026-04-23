@@ -36,15 +36,15 @@ export function IssuesBanner({ issues, scope, onJumpToRule }: Props) {
         >
           <div className="flex items-center gap-2 flex-1">
             {errors.length > 0 && (
-              <Badge variant="destructive">{errors.length} 个错误</Badge>
+              <Badge variant="destructive">{errors.length} error{errors.length !== 1 ? "s" : ""}</Badge>
             )}
             {warns.length > 0 && (
-              <Badge variant="warning">{warns.length} 个警告</Badge>
+              <Badge variant="warning">{warns.length} warning{warns.length !== 1 ? "s" : ""}</Badge>
             )}
           </div>
           <span className="text-xs text-ink-400 flex items-center gap-0.5">
             {expanded ? <ChevronDown className="h-3.5 w-3.5" /> : <ChevronRight className="h-3.5 w-3.5" />}
-            {expanded ? "收起" : "展开"}
+            {expanded ? "Collapse" : "Expand"}
           </span>
         </button>
         {expanded && (
@@ -65,7 +65,7 @@ export function IssuesBanner({ issues, scope, onJumpToRule }: Props) {
                     className="h-auto p-0 text-xs"
                     onClick={() => onJumpToRule(issue.index!)}
                   >
-                    定位
+                    Jump to
                   </Button>
                 )}
               </li>

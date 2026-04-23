@@ -21,16 +21,16 @@ const ICONS: Record<ThemeMode, React.ReactNode> = {
 };
 
 const LABELS: Record<ThemeMode, string> = {
-  light: "浅色",
-  dark: "深色",
-  system: "跟随系统",
+  light: "Light",
+  dark: "Dark",
+  system: "System",
 };
 
 export function ThemeSwitch({ mode, onChange }: Props) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon" title={`主题：${LABELS[mode]}`}>
+        <Button variant="ghost" size="icon" title={`Theme: ${LABELS[mode]}`}>
           {ICONS[mode]}
         </Button>
       </DropdownMenuTrigger>

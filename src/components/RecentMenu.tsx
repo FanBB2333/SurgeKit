@@ -25,7 +25,7 @@ export function RecentMenu({ recent, onPick, onRemove }: Props) {
           size="icon"
           className="h-8 w-6 rounded-l-none rounded-r-md border-l border-ink-200 dark:border-ink-700"
           disabled={recent.length === 0}
-          title="最近打开"
+          title="Recent files"
         >
           <ChevronDown className="h-3.5 w-3.5" />
         </Button>
@@ -33,7 +33,7 @@ export function RecentMenu({ recent, onPick, onRemove }: Props) {
       <DropdownMenuContent align="end" className="w-[340px] p-0">
         <DropdownMenuLabel className="px-3 py-2 flex items-center gap-2">
           <Clock className="h-3.5 w-3.5" />
-          最近打开
+          Recent Files
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
         <ScrollArea className="max-h-[320px]">
@@ -49,7 +49,7 @@ export function RecentMenu({ recent, onPick, onRemove }: Props) {
               <button
                 className="opacity-0 group-hover:opacity-100 w-6 h-6 text-ink-400 hover:text-red-500 rounded flex items-center justify-center"
                 onClick={(e) => { e.stopPropagation(); onRemove(p); }}
-                title="移除"
+                title="Remove from recents"
               >
                 <X className="h-3.5 w-3.5" />
               </button>

@@ -44,9 +44,9 @@ const TABS: { id: TabId; label: string; hint?: (cfg: SurgeConfig) => string | nu
   { id: "proxy", label: "Proxy", hint: (c) => c.proxy.length },
   { id: "group", label: "Proxy Group", hint: (c) => c.proxy_group.length },
   { id: "rule", label: "Rule", hint: (c) => c.rule.length },
-  { id: "tester", label: "规则测试" },
+  { id: "tester", label: "Rule Tester" },
   { id: "replica", label: "Replica", hint: (c) => c.replica.length },
-  { id: "other", label: "其它", hint: (c) => c.other_sections.length },
+  { id: "other", label: "Other", hint: (c) => c.other_sections.length },
 ];
 
 export default function App() {
@@ -147,14 +147,14 @@ export default function App() {
       setSavedHash(JSON.stringify(cfg));
       setRecent(pushRecent(selected));
       setExternalChange(false);
-      flash(`已打开 ${basename(selected)}`);
+      flash(`Opened ${basename(selected)}`);
     } catch (e) {
-      flash(`打开失败: ${e}`);
+      flash(`Failed to open: ${e}`);
     }
   };
 
   const onOpen = async () => {
-    confirmIfDirty("丢弃未保存的修改？", "当前配置有未保存的改动。", async () => {
+    confirmIfDirty("Discard unsaved changes?", "The current config has unsaved changes.", async () => {
       const selected = await openDialog({
         multiple: false,
         filters: [{ name: "Surge Config", extensions: ["conf", "txt"] }],
@@ -165,7 +165,7 @@ export default function App() {
   };
 
   const onPickRecent = (p: string) => {
-    confirmIfDirty("丢弃未保存的修改？", "当前配置有未保存的改动。", () => doOpenPath(p));
+    confirmIfDirty("Discard unsaved changes?", "The current config has unsaved changes.", () => doOpenPath(p));
   };
 
   const onRemoveRecent = (p: string) => setRecent(dropRecent(p));
@@ -189,21 +189,21 @@ export default function App() {
       setSavedHash(JSON.stringify(config));
       setRecent(pushRecent(target));
       setTimeout(() => { isSavingRef.current = false; }, 500);
-      flash("已保存");
+      flash("Saved");
     } catch (e) {
       isSavingRef.current = false;
-      flash(`保存失败: ${e}`);
+      flash(`Failed to save: ${e}`);
     }
   };
 
   const onLoadSample = () => {
-    confirmIfDirty("载入示例？", "当前配置有未保存的改动。", async () => {
+    confirmIfDirty("Load sample config?", "The current config has unsaved changes.", async () => {
       const cfg = await parseConf(SAMPLE_CONF);
       history.reset(cfg);
       setPath(null);
       lastKnownTextRef.current = "";
       setSavedHash(JSON.stringify(cfg));
-      flash("已载入示例");
+      flash("Sample config loaded");
     });
   };
 
@@ -219,10 +219,10 @@ export default function App() {
         lastKnownTextRef.current = text;
         setSavedHash(JSON.stringify(config));
         setTimeout(() => { isSavingRef.current = false; }, 500);
-        flash("⚡ 已自动保存");
+        flash("⚡ Auto-saved");
       } catch (e) {
         isSavingRef.current = false;
-        flash(`自动保存失败: ${e}`);
+        flash(`Auto-save failed: ${e}`);
       }
     }, 1500);
     return () => {
@@ -278,7 +278,7 @@ export default function App() {
     return () => window.removeEventListener("beforeunload", onBefore);
   }, [dirty]);
 
-  const fileBaseName = path ? basename(path) : "未命名配置";
+  const fileBaseName = path ? basename(path) : "Untitled Config";
 
   return (
     <TooltipProvider delayDuration={600}>
@@ -306,7 +306,7 @@ export default function App() {
                 <Undo2 className="h-4 w-4" />
               </Button>
             </TooltipTrigger>
-            <TooltipContent>撤销 (⌘Z)</TooltipContent>
+            <TooltipContent>Undo (⌘Z)</TooltipContent>
           </Tooltip>
           <Tooltip>
             <TooltipTrigger asChild>
@@ -314,7 +314,7 @@ export default function App() {
                 <Redo2 className="h-4 w-4" />
               </Button>
             </TooltipTrigger>
-            <TooltipContent>重做 (⌘⇧Z)</TooltipContent>
+            <TooltipContent>Redo (⌘⇧Z)</TooltipContent>
           </Tooltip>
         </div>
 
@@ -329,7 +329,7 @@ export default function App() {
                 const first = issues.find((i) => i.scope === "rule" && i.index !== undefined);
                 if (first) jumpToRule(first.index!);
               }}
-              title="查看配置问题"
+              title="View config issues"
             >
               {errorCount > 0 && (
                 <span className="inline-flex items-center gap-1 text-red-500">
@@ -351,15 +351,15 @@ export default function App() {
 
         {/* File actions */}
         <div className="flex items-center gap-1.5">
-          <Button variant="outline" size="sm" onClick={onLoadSample}>示例</Button>
+          <Button variant="outline" size="sm" onClick={onLoadSample}>Sample</Button>
           <div className="flex items-stretch">
-            <Button variant="outline" size="sm" className="rounded-r-none border-r-0" onClick={onOpen}>打开</Button>
+            <Button variant="outline" size="sm" className="rounded-r-none border-r-0" onClick={onOpen}>Open</Button>
             <div className="border border-ink-200 dark:border-ink-700 rounded-r-md bg-white dark:bg-ink-800 flex items-center px-0.5">
               <RecentMenu recent={recent} onPick={onPickRecent} onRemove={onRemoveRecent} />
             </div>
           </div>
-          <Button variant="outline" size="sm" onClick={() => onSave(false)}>保存</Button>
-          <Button variant="primary" size="sm" onClick={() => onSave(true)}>另存为</Button>
+          <Button variant="outline" size="sm" onClick={() => onSave(false)}>Save</Button>
+          <Button variant="primary" size="sm" onClick={() => onSave(true)}>Save As</Button>
         </div>
 
         <Separator orientation="vertical" className="h-5 mx-1" />
@@ -381,7 +381,7 @@ export default function App() {
                 <Zap className="h-4 w-4" />
               </Button>
             </TooltipTrigger>
-            <TooltipContent>{autoSave ? "自动保存已开启（点击关闭）" : "点击启用自动保存"}</TooltipContent>
+            <TooltipContent>{autoSave ? "Auto-save enabled (click to disable)" : "Click to enable auto-save"}</TooltipContent>
           </Tooltip>
           <Tooltip>
             <TooltipTrigger asChild>
@@ -389,7 +389,7 @@ export default function App() {
                 {showPreview ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
               </Button>
             </TooltipTrigger>
-            <TooltipContent>{showPreview ? "隐藏预览" : "显示预览"}</TooltipContent>
+            <TooltipContent>{showPreview ? "Hide preview" : "Show preview"}</TooltipContent>
           </Tooltip>
           <ThemeSwitch mode={theme.mode} onChange={theme.setMode} />
         </div>
@@ -436,7 +436,7 @@ export default function App() {
             {tab === "general" && (
               <>
                 <h2 className="text-base font-semibold">[General]</h2>
-                <p className="text-sm text-ink-500">通用配置，如 DNS / 日志级别 / 代理绕过等</p>
+                <p className="text-sm text-ink-500">General settings — DNS, log level, proxy bypass, etc.</p>
                 <IssuesBanner issues={issues} scope="general" />
                 <KVTable
                   rows={config.general}
@@ -458,7 +458,7 @@ export default function App() {
             {tab === "proxy" && (
               <>
                 <h2 className="text-base font-semibold">[Proxy]</h2>
-                <p className="text-sm text-ink-500">代理节点。支持结构化编辑与原文切换</p>
+                <p className="text-sm text-ink-500">Proxy servers — supports structured editing and raw mode toggle.</p>
                 <IssuesBanner issues={issues} scope="proxy" />
                 <ProxyEditor
                   items={config.proxy}
@@ -469,7 +469,7 @@ export default function App() {
             {tab === "group" && (
               <>
                 <h2 className="text-base font-semibold">[Proxy Group]</h2>
-                <p className="text-sm text-ink-500">策略组：select / url-test / fallback / load-balance，成员可从节点/策略组下拉选择</p>
+                <p className="text-sm text-ink-500">Policy groups — select / url-test / fallback / load-balance. Members can be picked from proxies or other groups.</p>
                 <IssuesBanner issues={issues} scope="group" />
                 <ProxyGroupEditor
                   items={config.proxy_group}
@@ -481,7 +481,7 @@ export default function App() {
             {tab === "rule" && (
               <>
                 <h2 className="text-base font-semibold">[Rule]</h2>
-                <p className="text-sm text-ink-500">规则按顺序匹配，FINAL 作为兜底</p>
+                <p className="text-sm text-ink-500">Rules are matched in order. FINAL acts as the catch-all fallback.</p>
                 <IssuesBanner issues={issues} scope="rule" onJumpToRule={jumpToRule} />
                 <RulesEditor
                   rules={config.rule}
@@ -493,9 +493,9 @@ export default function App() {
             )}
             {tab === "tester" && (
               <>
-                <h2 className="text-base font-semibold">规则测试</h2>
+                <h2 className="text-base font-semibold">Rule Tester</h2>
                 <p className="text-sm text-ink-500">
-                  对当前规则列表按顺序匹配，定位到第一条命中项
+                  Test the current rule list in order and jump to the first matching rule.
                 </p>
                 <RuleSetsPanel
                   referenced={referencedRuleSets}
@@ -511,10 +511,10 @@ export default function App() {
             )}
             {tab === "other" && (
               <>
-                <h2 className="text-base font-semibold">其它 Section</h2>
-                <p className="text-sm text-ink-500">未解析的 section 将原样保留</p>
+                <h2 className="text-base font-semibold">Other Sections</h2>
+                <p className="text-sm text-ink-500">Unrecognized sections are preserved as-is.</p>
                 {config.other_sections.length === 0 && (
-                  <Card className="py-10 text-center text-ink-400 text-sm">无</Card>
+                  <Card className="py-10 text-center text-ink-400 text-sm">None</Card>
                 )}
                 {config.other_sections.map(([name, body], i) => (
                   <Card key={i}>
@@ -549,17 +549,17 @@ export default function App() {
       {externalChange && path && (
         <div className="fixed bottom-6 left-6 bg-ink-800 dark:bg-ink-700 text-white text-sm px-4 py-2.5 rounded-lg shadow-pop flex items-center gap-3 z-50">
           <span className="text-amber-300">⚠</span>
-          <span>文件已在外部修改</span>
+          <span>File changed externally</span>
           <button
             className="text-accent font-medium hover:underline"
             onClick={() => doOpenPath(path)}
           >
-            重新载入
+            Reload
           </button>
           <button
             className="text-ink-400 hover:text-white ml-1"
             onClick={() => setExternalChange(false)}
-            title="忽略"
+            title="Dismiss"
           >
             ×
           </button>
@@ -570,7 +570,7 @@ export default function App() {
         open={!!pending}
         title={pending?.title ?? ""}
         message={pending?.message ?? ""}
-        confirmText="丢弃并继续"
+        confirmText="Discard & Continue"
         danger
         onConfirm={() => {
           const p = pending;

@@ -115,9 +115,9 @@ export function BulkImportDialog({ open, defaultPolicy, policies, onClose, onImp
     <Dialog open={open} onOpenChange={(o) => { if (!o) onClose(); }}>
       <DialogContent className="w-[680px] max-w-[92vw] max-h-[85vh] flex flex-col gap-0 p-0 overflow-hidden">
         <DialogHeader className="px-5 py-4 border-b border-ink-100 dark:border-ink-800/60">
-          <DialogTitle>批量导入规则</DialogTitle>
+          <DialogTitle>Bulk Import Rules</DialogTitle>
           <DialogDescription>
-            每行一条规则，可省略 policy — 缺失时使用下方默认 policy。支持 <code className="text-xs bg-ink-100 dark:bg-ink-800 px-1 rounded">#</code> / <code className="text-xs bg-ink-100 dark:bg-ink-800 px-1 rounded">//</code> 注释与空行。
+            One rule per line. Policy can be omitted — missing policies will use the default below. Supports <code className="text-xs bg-ink-100 dark:bg-ink-800 px-1 rounded">#</code> / <code className="text-xs bg-ink-100 dark:bg-ink-800 px-1 rounded">//</code> comments and blank lines.
           </DialogDescription>
         </DialogHeader>
 
@@ -128,13 +128,13 @@ export function BulkImportDialog({ open, defaultPolicy, policies, onClose, onImp
               "DOMAIN-SUFFIX,github.com",
               "DOMAIN-KEYWORD,cloudflare",
               "IP-CIDR,10.0.0.0/8,no-resolve",
-              "# 注释会被忽略",
+              "# comments are ignored",
             ].join("\n")}
             value={text}
             onChange={(e) => setText(e.target.value)}
           />
           <div className="flex items-center gap-2">
-            <span className="text-xs text-ink-500">默认 policy</span>
+            <span className="text-xs text-ink-500">Default policy</span>
             <Input
               mono
               className="w-[180px] h-7"
@@ -149,8 +149,8 @@ export function BulkImportDialog({ open, defaultPolicy, policies, onClose, onImp
             </datalist>
             <div className="flex-1" />
             <span className="text-xs text-ink-500">
-              {parsing ? "解析中…" : `${preview.length} 条有效`}
-              {skipped > 0 && <span className="text-amber-600"> · {skipped} 条跳过</span>}
+              {parsing ? "Parsing…" : `${preview.length} valid`}
+              {skipped > 0 && <span className="text-amber-600"> · {skipped} skipped</span>}
             </span>
           </div>
           {error && <div className="text-xs text-red-500">{error}</div>}
@@ -179,7 +179,7 @@ export function BulkImportDialog({ open, defaultPolicy, policies, onClose, onImp
               </table>
               {preview.length > 80 && (
                 <div className="px-3 py-1.5 text-[11px] text-ink-400 border-t border-ink-100 dark:border-ink-800/60">
-                  仅预览前 80 条，共 {preview.length} 条
+                  Showing first 80 of {preview.length} rules
                 </div>
               )}
             </Card>
@@ -187,7 +187,7 @@ export function BulkImportDialog({ open, defaultPolicy, policies, onClose, onImp
         </div>
 
         <DialogFooter className="px-5 py-3 border-t border-ink-100 dark:border-ink-800/60">
-          <Button variant="ghost" onClick={onClose}>取消</Button>
+          <Button variant="ghost" onClick={onClose}>Cancel</Button>
           <Button
             variant="primary"
             disabled={preview.length === 0}
@@ -196,7 +196,7 @@ export function BulkImportDialog({ open, defaultPolicy, policies, onClose, onImp
               onClose();
             }}
           >
-            追加 {preview.length} 条
+            Append {preview.length} rule{preview.length !== 1 ? "s" : ""}
           </Button>
         </DialogFooter>
       </DialogContent>

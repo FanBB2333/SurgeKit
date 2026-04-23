@@ -66,14 +66,14 @@ export function RulesEditor({ rules, policies, onChange, highlightIndex }: Props
         <Input
           mono
           className="max-w-[280px]"
-          placeholder="搜索规则…"
+          placeholder="Search rules…"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
         />
-        <span className="text-xs text-ink-500">{rules.length} 条</span>
+        <span className="text-xs text-ink-500">{rules.length} rule{rules.length !== 1 ? "s" : ""}</span>
         <div className="flex-1" />
-        <Button variant="outline" size="sm" onClick={() => setBulkOpen(true)}>批量导入</Button>
-        <Button variant="primary" size="sm" onClick={add}>+ 添加规则</Button>
+        <Button variant="outline" size="sm" onClick={() => setBulkOpen(true)}>Bulk Import</Button>
+        <Button variant="primary" size="sm" onClick={add}>+ Add Rule</Button>
       </div>
 
       <Card className="overflow-hidden">
@@ -87,7 +87,7 @@ export function RulesEditor({ rules, policies, onChange, highlightIndex }: Props
         </div>
         {filtered.length === 0 && (
           <div className="py-10 text-center text-ink-400 text-sm">
-            {rules.length === 0 ? "暂无规则，点击右上角添加" : "没有匹配的规则"}
+            {rules.length === 0 ? "No rules yet — click \"+ Add Rule\" to get started" : "No matching rules"}
           </div>
         )}
         {filtered.map(({ r, i }) => {
@@ -143,13 +143,13 @@ export function RulesEditor({ rules, policies, onChange, highlightIndex }: Props
                 }
               />
               <div className="flex items-center justify-end gap-0.5">
-                <Button variant="ghost" size="icon" className="w-6 h-6 text-ink-400 hover:text-ink-700 dark:hover:text-ink-100" onClick={() => move(i, -1)} title="上移">
+                <Button variant="ghost" size="icon" className="w-6 h-6 text-ink-400 hover:text-ink-700 dark:hover:text-ink-100" onClick={() => move(i, -1)} title="Move up">
                   <ArrowUp className="h-3 w-3" />
                 </Button>
-                <Button variant="ghost" size="icon" className="w-6 h-6 text-ink-400 hover:text-ink-700 dark:hover:text-ink-100" onClick={() => move(i, 1)} title="下移">
+                <Button variant="ghost" size="icon" className="w-6 h-6 text-ink-400 hover:text-ink-700 dark:hover:text-ink-100" onClick={() => move(i, 1)} title="Move down">
                   <ArrowDown className="h-3 w-3" />
                 </Button>
-                <Button variant="ghost" size="icon" className="w-6 h-6 text-ink-400 hover:text-red-500" onClick={() => remove(i)} title="删除">
+                <Button variant="ghost" size="icon" className="w-6 h-6 text-ink-400 hover:text-red-500" onClick={() => remove(i)} title="Remove">
                   <X className="h-3 w-3" />
                 </Button>
               </div>

@@ -23,7 +23,7 @@ export function RawPreview({ config }: { config: SurgeConfig }) {
   return (
     <Card className="h-full flex flex-col overflow-hidden">
       <CardHeader>
-        <CardTitle>预览</CardTitle>
+        <CardTitle>Preview</CardTitle>
         <div className="flex-1" />
         <Button
           variant="ghost"
@@ -35,7 +35,7 @@ export function RawPreview({ config }: { config: SurgeConfig }) {
           }}
         >
           {copied ? <Check className="h-3.5 w-3.5 text-green-500" /> : <Copy className="h-3.5 w-3.5" />}
-          {copied ? "已复制" : "复制"}
+          {copied ? "Copied" : "Copy"}
         </Button>
       </CardHeader>
       <ScrollArea className="flex-1">

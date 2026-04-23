@@ -23,11 +23,11 @@ const PRESETS = [
 ];
 
 const TOKEN_HINTS: { token: string; desc: string }[] = [
-  { token: "port:443", desc: "目标端口 (DEST-PORT)" },
-  { token: "protocol:tls", desc: "协议 (PROTOCOL)" },
-  { token: "process:Safari", desc: "进程名 (PROCESS-NAME)" },
+  { token: "port:443", desc: "Destination port (DEST-PORT)" },
+  { token: "protocol:tls", desc: "Protocol (PROTOCOL)" },
+  { token: "process:Safari", desc: "Process name (PROCESS-NAME)" },
   { token: "ua:Mozilla/5.0", desc: "User-Agent" },
-  { token: "geoip:CN", desc: "GEOIP 标签" },
+  { token: "geoip:CN", desc: "GeoIP tag" },
 ];
 
 export function RuleTester({ rules, ruleSets, onJumpTo }: Props) {
@@ -48,14 +48,14 @@ export function RuleTester({ rules, ruleSets, onJumpTo }: Props) {
     <div className="space-y-4">
       <Card>
         <CardHeader>
-          <CardTitle>规则测试</CardTitle>
+          <CardTitle>Rule Tester</CardTitle>
           <div className="flex-1" />
           <Button
             variant="ghost"
             size="sm"
             onClick={() => setShowHint((v) => !v)}
           >
-            {showHint ? "隐藏语法" : "查看语法"}
+            {showHint ? "Hide syntax" : "Syntax help"}
           </Button>
         </CardHeader>
         <CardContent className="space-y-3">
@@ -63,19 +63,19 @@ export function RuleTester({ rules, ruleSets, onJumpTo }: Props) {
             <Input
               mono
               className="flex-1"
-              placeholder="域名、URL、IPv4/IPv6，或附加 port: protocol: process: ua: geoip:"
+              placeholder="Domain, URL, IPv4/IPv6, or append port: protocol: process: ua: geoip:"
               value={input}
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={(e) => {
                 if (e.key === "Enter") run();
               }}
             />
-            <Button variant="primary" onClick={() => run()}>测试</Button>
+            <Button variant="primary" onClick={() => run()}>Test</Button>
           </div>
 
           {showHint && (
             <div className="border-t border-ink-100 dark:border-ink-800/60 pt-3 space-y-1.5 text-xs">
-              <div className="text-ink-500">支持组合 token，如 <span className="font-mono text-ink-700 dark:text-ink-200">https://x.com port:443 process:curl</span></div>
+              <div className="text-ink-500">Tokens can be combined, e.g. <span className="font-mono text-ink-700 dark:text-ink-200">https://x.com port:443 process:curl</span></div>
               <ul className="grid grid-cols-2 gap-x-3 gap-y-1 mt-1">
                 {TOKEN_HINTS.map((h) => (
                   <li key={h.token} className="flex gap-2">
@@ -84,7 +84,7 @@ export function RuleTester({ rules, ruleSets, onJumpTo }: Props) {
                   </li>
                 ))}
               </ul>
-              <div className="text-ink-400 pt-1">注：RULE-SET 规则无法本地评估，会被跳过。</div>
+              <div className="text-ink-400 pt-1">Note: RULE-SET rules cannot be evaluated locally and will be skipped.</div>
             </div>
           )}
 
@@ -121,7 +121,7 @@ export function RuleTester({ rules, ruleSets, onJumpTo }: Props) {
                     className="text-accent"
                     onClick={() => onJumpTo(result.index as number)}
                   >
-                    在规则中定位 →
+                    Jump to rule →
                   </Button>
                 )}
               </div>
@@ -142,7 +142,7 @@ export function RuleTester({ rules, ruleSets, onJumpTo }: Props) {
                   </>
                 )}
               </div>
-              <div className="text-xs text-ink-500">原因: {result.reason}</div>
+              <div className="text-xs text-ink-500">Reason: {result.reason}</div>
             </div>
           ) : (
             <div className="space-y-1">
@@ -159,7 +159,7 @@ export function RuleTester({ rules, ruleSets, onJumpTo }: Props) {
       {history.length > 1 && (
         <Card className="overflow-hidden">
           <CardHeader>
-            <CardTitle>最近测试</CardTitle>
+            <CardTitle>Recent Tests</CardTitle>
           </CardHeader>
           <ul className="text-sm">
             {history.slice(1).map((h, idx) => (
@@ -173,7 +173,7 @@ export function RuleTester({ rules, ruleSets, onJumpTo }: Props) {
                     → {h.r.rule.policy} <span className="text-ink-400">({h.r.rule.type})</span>
                   </span>
                 ) : (
-                  <span className="text-xs text-amber-600">未匹配</span>
+                  <span className="text-xs text-amber-600">No match</span>
                 )}
               </li>
             ))}
