@@ -26,7 +26,7 @@ export function KVTable({ rows, onChange, keyPlaceholder = "key", valuePlacehold
           <tr className="text-ink-500 text-xs uppercase tracking-wider">
             <th className="text-left font-medium px-3 py-2 w-[28%]">Key</th>
             <th className="text-left font-medium px-3 py-2">Value</th>
-            <th className="w-8"></th>
+            <th className="w-10"></th>
           </tr>
         </thead>
         <tbody>
@@ -38,8 +38,8 @@ export function KVTable({ rows, onChange, keyPlaceholder = "key", valuePlacehold
             </tr>
           )}
           {rows.map((r, i) => (
-            <tr key={i} className="border-t border-ink-100 dark:border-ink-800/60">
-              <td className="px-3 py-1.5">
+            <tr key={i} className="border-t border-ink-100 dark:border-ink-800/60 transition-colors hover:bg-ink-100/50 dark:hover:bg-ink-800/30">
+              <td className="px-3 py-1.5 min-w-0">
                 <Input
                   mono
                   className="border-transparent hover:border-ink-200 dark:hover:border-ink-700"
@@ -48,7 +48,7 @@ export function KVTable({ rows, onChange, keyPlaceholder = "key", valuePlacehold
                   onChange={(e) => update(i, { key: e.target.value })}
                 />
               </td>
-              <td className="px-3 py-1.5">
+              <td className="px-3 py-1.5 min-w-0">
                 <Input
                   mono
                   className="border-transparent hover:border-ink-200 dark:hover:border-ink-700"
@@ -57,11 +57,11 @@ export function KVTable({ rows, onChange, keyPlaceholder = "key", valuePlacehold
                   onChange={(e) => update(i, { value: e.target.value })}
                 />
               </td>
-              <td className="px-2">
+              <td className="px-2 w-10 flex-none">
                 <Button
                   variant="ghost"
                   size="icon"
-                  className="text-ink-400 hover:text-red-500 w-7 h-7"
+                  className="text-ink-400 hover:text-destructive hover:bg-destructive/10 w-7 h-7"
                   onClick={() => remove(i)}
                   title="Remove"
                 >

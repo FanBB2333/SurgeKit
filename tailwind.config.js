@@ -29,23 +29,25 @@ export default {
         ],
       },
       colors: {
+        // Morandi-inspired warm neutral palette (Anthropic-style)
         ink: {
-          50: "#f6f7f9",
-          100: "#eceef2",
-          200: "#d5dae2",
-          300: "#afb8c6",
-          400: "#8391a5",
-          500: "#64728a",
-          600: "#4c5871",
-          700: "#3d475c",
-          800: "#242b3a",
-          900: "#161a24",
-          950: "#0c0f16",
+          50: "#FAF9F5",
+          100: "#F2EFE6",
+          200: "#E6E1D3",
+          300: "#D2CCBB",
+          400: "#A8A294",
+          500: "#857F71",
+          600: "#6B6557",
+          700: "#4F4A3F",
+          800: "#363229",
+          900: "#2A2620",
+          950: "#1A1812",
         },
         accent: {
-          DEFAULT: "#4f7cff",
-          hover: "#3b68f0",
-          soft: "#eaf0ff",
+          // Anthropic-style clay (Claude orange, desaturated)
+          DEFAULT: "#C97B5B",
+          hover: "#B86846",
+          soft: "#F5E8E0",
         },
         // shadcn/ui CSS variable tokens
         border: "hsl(var(--border))",
@@ -84,8 +86,8 @@ export default {
         sm: "calc(var(--radius) - 4px)",
       },
       boxShadow: {
-        card: "0 1px 2px rgba(16,24,40,0.04), 0 1px 3px rgba(16,24,40,0.06)",
-        pop: "0 10px 32px -12px rgba(16,24,40,0.18)",
+        card: "0 1px 2px rgba(60,52,40,0.04), 0 1px 3px rgba(60,52,40,0.06)",
+        pop: "0 10px 32px -12px rgba(60,52,40,0.18)",
       },
       keyframes: {
         "accordion-down": {

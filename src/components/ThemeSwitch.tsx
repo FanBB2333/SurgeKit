@@ -30,7 +30,7 @@ export function ThemeSwitch({ mode, onChange }: Props) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon" title={`Theme: ${LABELS[mode]}`}>
+        <Button variant="ghost" size="icon" className="h-8 w-8 text-ink-500" title={`Theme: ${LABELS[mode]}`}>
           {ICONS[mode]}
         </Button>
       </DropdownMenuTrigger>

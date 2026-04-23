@@ -134,7 +134,7 @@ export function ProxyEditor({ items, onChange }: Props) {
               <Button
                 variant="ghost"
                 size="icon"
-                className="text-ink-400 hover:text-red-500 w-7 h-8 flex-none"
+                className="text-ink-400 hover:text-destructive hover:bg-destructive/10 w-7 h-8 flex-none"
                 onClick={() => remove(i)}
                 title="Remove"
               >
@@ -164,7 +164,7 @@ export function ProxyEditor({ items, onChange }: Props) {
                     <Button
                       variant="ghost"
                       size="icon"
-                      className="w-6 h-6 text-ink-400 hover:text-red-500"
+                      className="w-6 h-6 text-ink-400 hover:text-destructive hover:bg-destructive/10"
                       onClick={() => removeParam(pi)}
                     >
                       <X className="h-3.5 w-3.5" />

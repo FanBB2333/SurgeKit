@@ -21,9 +21,9 @@ export function RecentMenu({ recent, onPick, onRemove }: Props) {
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button
-          variant="ghost"
+          variant="outline"
           size="icon"
-          className="h-8 w-6 rounded-l-none rounded-r-md border-l border-ink-200 dark:border-ink-700"
+          className="h-8 w-7 rounded-l-none border-l border-ink-200 dark:border-ink-700"
           disabled={recent.length === 0}
           title="Recent files"
         >

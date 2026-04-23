@@ -5,50 +5,51 @@
 @layer base {
   :root {
     color-scheme: light;
-    /* shadcn/ui CSS variable tokens mapped to ink design system */
-    --background: 246 247 249;    /* ink-50  */
-    --foreground: 22 26 36;       /* ink-900 */
-    --card: 255 255 255;
-    --card-foreground: 22 26 36;
-    --popover: 255 255 255;
-    --popover-foreground: 22 26 36;
-    --primary: 222.2 47.4% 60%;   /* accent #4f7cff → ~hsl(222,100%,64%) */
-    --primary-foreground: 210 40% 98%;
-    --secondary: 216 220 226;     /* ink-100 */
-    --secondary-foreground: 22 26 36;
-    --muted: 236 238 242;
-    --muted-foreground: 100 114 138; /* ink-500 */
-    --accent: 234 240 255;        /* accent-soft */
-    --accent-foreground: 79 124 255;
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 213 218 226;        /* ink-200 */
-    --input: 213 218 226;
-    --ring: 222.2 84% 70%;
+    /* Morandi (warm neutral) palette mapped to shadcn/ui tokens.
+       Values are HSL components (no hsl() wrapper) per shadcn convention. */
+    --background: 45 30% 97%;        /* #FAF9F5 */
+    --foreground: 35 14% 18%;        /* #363229 */
+    --card: 0 0% 100%;
+    --card-foreground: 35 14% 18%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 35 14% 18%;
+    --primary: 18 49% 57%;           /* clay #C97B5B */
+    --primary-foreground: 45 30% 97%;
+    --secondary: 42 24% 92%;         /* #F2EFE6 */
+    --secondary-foreground: 35 14% 18%;
+    --muted: 42 24% 92%;
+    --muted-foreground: 38 9% 48%;   /* #857F71 */
+    --accent: 22 56% 92%;            /* clay-soft #F5E8E0 */
+    --accent-foreground: 18 49% 47%;
+    --destructive: 8 50% 58%;        /* muted terracotta */
+    --destructive-foreground: 45 30% 97%;
+    --border: 41 28% 86%;            /* #E6E1D3 */
+    --input: 41 28% 86%;
+    --ring: 18 49% 65%;
     --radius: 0.5rem;
   }
 
   .dark {
     color-scheme: dark;
-    --background: 12 15 22;       /* ink-950 */
-    --foreground: 246 247 249;    /* ink-50  */
-    --card: 22 26 36;             /* ink-900 */
-    --card-foreground: 246 247 249;
-    --popover: 22 26 36;
-    --popover-foreground: 246 247 249;
-    --primary: 222.2 47.4% 60%;
-    --primary-foreground: 210 40% 98%;
-    --secondary: 36 43 58;        /* ink-800 */
-    --secondary-foreground: 246 247 249;
-    --muted: 36 43 58;
-    --muted-foreground: 139 145 165;
-    --accent: 79 124 255 / 0.15;
-    --accent-foreground: 79 124 255;
-    --destructive: 0 62.8% 50.6%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 36 43 58;           /* ink-800 */
-    --input: 36 43 58;
-    --ring: 222.2 84% 70%;
+    --background: 35 14% 9%;         /* #1A1812 */
+    --foreground: 42 24% 92%;        /* #F2EFE6 */
+    --card: 35 13% 14%;              /* #2A2620 */
+    --card-foreground: 42 24% 92%;
+    --popover: 35 13% 14%;
+    --popover-foreground: 42 24% 92%;
+    --primary: 18 45% 60%;
+    --primary-foreground: 35 14% 9%;
+    --secondary: 36 11% 20%;
+    --secondary-foreground: 42 24% 92%;
+    --muted: 36 11% 20%;
+    --muted-foreground: 40 12% 62%;
+    --accent: 18 30% 25%;
+    --accent-foreground: 22 56% 80%;
+    --destructive: 8 45% 50%;
+    --destructive-foreground: 42 24% 92%;
+    --border: 36 11% 22%;
+    --input: 36 11% 22%;
+    --ring: 18 45% 55%;
   }
 }
 
@@ -60,7 +61,7 @@ body,
 
 body {
   margin: 0;
-  @apply bg-ink-50 text-ink-900 font-sans antialiased;
+  @apply bg-ink-50 text-ink-800 font-sans antialiased;
 }
 
 .dark body {
@@ -70,17 +71,16 @@ body {
 @layer components {
   .btn {
     @apply inline-flex items-center gap-1.5 px-3 h-8 rounded-md text-sm font-medium
-           bg-white border border-ink-200 text-ink-800 hover:bg-ink-50
+           bg-white border border-ink-200 text-ink-800 hover:bg-ink-100
            active:scale-[0.98] transition
-           dark:bg-ink-800 dark:border-ink-700 dark:text-ink-100 dark:hover:bg-ink-700;
+           dark:bg-ink-900 dark:border-ink-700 dark:text-ink-100 dark:hover:bg-ink-800;
   }
   .btn-primary {
-    @apply bg-accent text-white border-transparent hover:bg-accent-hover
-           dark:bg-accent dark:border-transparent dark:text-white dark:hover:bg-accent-hover;
+    @apply bg-accent text-white border-transparent hover:bg-accent-hover;
   }
   .btn-ghost {
     @apply bg-transparent border-transparent hover:bg-ink-100
-           dark:bg-transparent dark:border-transparent dark:hover:bg-ink-800;
+           dark:hover:bg-ink-800;
   }
   .input {
     @apply w-full h-8 px-2.5 rounded-md border border-ink-200 bg-white
@@ -104,10 +104,48 @@ body {
            dark:bg-ink-800 dark:text-ink-200;
   }
   .chip-accent {
-    @apply bg-accent-soft text-accent dark:bg-accent/15 dark:text-accent;
+    @apply bg-accent-soft text-accent dark:bg-accent/20 dark:text-accent;
+  }
+
+  /* Hover-highlight rows for editable lists */
+  .row-hover {
+    @apply transition-colors hover:bg-ink-100/60 dark:hover:bg-ink-800/40;
   }
 }
 
 *:focus {
   outline: none;
+}
+
+/* Tauri immersive titlebar: ensure draggable region works smoothly */
+[data-tauri-drag-region] {
+  -webkit-app-region: drag;
+  user-select: none;
+  cursor: default;
+}
+[data-tauri-drag-region] button,
+[data-tauri-drag-region] a,
+[data-tauri-drag-region] input,
+[data-tauri-drag-region] select,
+[data-tauri-drag-region] [role="button"],
+[data-tauri-drag-region] [data-no-drag] {
+  -webkit-app-region: no-drag;
+}
+
+/* Resizable panels handle styling */
+[data-panel-resize-handle-enabled] {
+  position: relative;
+  outline: none;
+  transition: background 120ms ease;
+}
+[data-panel-resize-handle-enabled]:hover,
+[data-panel-resize-handle-enabled][data-resize-handle-active] {
+  background: hsl(var(--ring) / 0.5);
+}
+
+/* Monaco editor: blend with theme */
+.monaco-editor,
+.monaco-editor .margin,
+.monaco-editor .monaco-editor-background {
+  background: transparent !important;
 }

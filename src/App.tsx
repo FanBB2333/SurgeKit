@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { open as openDialog, save as saveDialog } from "@tauri-apps/plugin-dialog";
+import { Group as PanelGroup, Panel, Separator as PanelResizeHandle } from "react-resizable-panels";
 import { parseConf, readConf, serializeConf, writeConf } from "./api";
 import { emptyConfig, SurgeConfig } from "./types";
 import { SAMPLE_CONF } from "./sample";
@@ -10,7 +11,7 @@ import { ProxyEditor } from "./components/ProxyEditor";
 import { ProxyGroupEditor } from "./components/ProxyGroupEditor";
 import { RulesEditor } from "./components/RulesEditor";
 import { RuleTester } from "./components/RuleTester";
-import { RawPreview } from "./components/RawPreview";
+import { MonacoPreview } from "./components/MonacoPreview";
 import { ConfirmDialog } from "./components/ConfirmDialog";
 import { RecentMenu } from "./components/RecentMenu";
 import { IssuesBanner } from "./components/IssuesBanner";
@@ -49,6 +50,9 @@ const TABS: { id: TabId; label: string; hint?: (cfg: SurgeConfig) => string | nu
   { id: "other", label: "Other", hint: (c) => c.other_sections.length },
 ];
 
+// Detect macOS for traffic-light padding in immersive titlebar
+const IS_MAC = typeof navigator !== "undefined" && /Mac/i.test(navigator.platform);
+
 export default function App() {
   const history = useHistory<SurgeConfig>(emptyConfig());
   const config = history.state;
@@ -72,6 +76,11 @@ export default function App() {
   const lastKnownTextRef = useRef("");
   const autoSaveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const theme = useTheme();
+  const isDark = useMemo(() => {
+    if (theme.mode === "dark") return true;
+    if (theme.mode === "light") return false;
+    return typeof window !== "undefined" && window.matchMedia("(prefers-color-scheme: dark)").matches;
+  }, [theme.mode]);
 
   useEffect(() => {
     setRecent(loadRecent());
@@ -240,7 +249,7 @@ export default function App() {
         const text = await readConf(path);
         if (lastKnownTextRef.current !== "" && text !== lastKnownTextRef.current) {
           setExternalChange(true);
-          lastKnownTextRef.current = text; // update to avoid repeated alerts
+          lastKnownTextRef.current = text;
         }
       } catch {
         // file deleted or unreadable, silently ignore
@@ -282,24 +291,33 @@ export default function App() {
 
   return (
     <TooltipProvider delayDuration={600}>
-    <div className="h-full flex flex-col text-ink-900 dark:text-ink-100">
-      {/* Top bar */}
-      <header className="h-12 flex items-center gap-1.5 px-4 border-b border-ink-200 dark:border-ink-800 bg-white/80 dark:bg-ink-900/60 backdrop-blur">
-        <div className="flex items-center gap-2 select-none">
-          <div className="w-6 h-6 rounded-md bg-gradient-to-br from-accent to-accent-hover flex items-center justify-center text-white text-xs font-bold">
+    <div className="h-full flex flex-col text-ink-800 dark:text-ink-100 bg-ink-50 dark:bg-ink-950">
+      {/* Immersive draggable titlebar */}
+      <header
+        data-tauri-drag-region
+        className={cn(
+          "h-11 flex items-center gap-1 px-3 border-b border-ink-200 dark:border-ink-800",
+          "bg-ink-50/85 dark:bg-ink-950/70 backdrop-blur",
+          IS_MAC && "pl-20" // leave room for traffic lights
+        )}
+      >
+        <div className="flex items-center gap-2 select-none" data-no-drag>
+          <div className="w-6 h-6 rounded-md bg-gradient-to-br from-accent to-accent-hover flex items-center justify-center text-white text-xs font-bold shadow-card">
             S
           </div>
-          <div className="font-semibold tracking-tight">SurgeKit</div>
+          <div className="font-semibold tracking-tight text-ink-800 dark:text-ink-100">SurgeKit</div>
         </div>
-        <div className="w-px h-5 bg-ink-200 dark:bg-ink-800 mx-1.5" />
-        <div className="text-sm text-ink-500 truncate max-w-[300px]">
+        <Separator orientation="vertical" className="h-5 mx-2" />
+        <div className="text-sm text-ink-500 truncate max-w-[280px]" data-no-drag>
           {fileBaseName}
           {dirty && <span className="text-accent"> •</span>}
         </div>
-        <div className="flex-1" />
 
-        {/* Undo / Redo */}
-        <div className="flex items-center gap-0.5">
+        {/* spacer (drag region) */}
+        <div className="flex-1 self-stretch" />
+
+        {/* All toolbar buttons normalized to h-8 */}
+        <div className="flex items-center gap-0.5" data-no-drag>
           <Tooltip>
             <TooltipTrigger asChild>
               <Button variant="ghost" size="icon" className="h-8 w-8 text-ink-500" onClick={history.undo} disabled={!history.canUndo}>
@@ -319,12 +337,12 @@ export default function App() {
         </div>
 
         {(errorCount > 0 || warnCount > 0) && (
-          <>
+          <div data-no-drag className="flex items-center">
             <Separator orientation="vertical" className="h-5 mx-1" />
             <Button
               variant="ghost"
-              size="sm"
-              className="gap-1.5 text-xs"
+              size="default"
+              className="h-8 gap-1.5 text-xs px-2"
               onClick={() => {
                 const first = issues.find((i) => i.scope === "rule" && i.index !== undefined);
                 if (first) jumpToRule(first.index!);
@@ -344,28 +362,26 @@ export default function App() {
                 </span>
               )}
             </Button>
-          </>
+          </div>
         )}
 
-        <Separator orientation="vertical" className="h-5 mx-1" />
+        <Separator orientation="vertical" className="h-5 mx-1" data-no-drag />
 
-        {/* File actions */}
-        <div className="flex items-center gap-1.5">
-          <Button variant="outline" size="sm" onClick={onLoadSample}>Sample</Button>
+        {/* File actions — all h-8 */}
+        <div className="flex items-center gap-1" data-no-drag>
+          <Button variant="outline" size="default" className="h-8 px-2.5 text-xs" onClick={onLoadSample}>Sample</Button>
           <div className="flex items-stretch">
-            <Button variant="outline" size="sm" className="rounded-r-none border-r-0" onClick={onOpen}>Open</Button>
-            <div className="border border-ink-200 dark:border-ink-700 rounded-r-md bg-white dark:bg-ink-800 flex items-center px-0.5">
-              <RecentMenu recent={recent} onPick={onPickRecent} onRemove={onRemoveRecent} />
-            </div>
+            <Button variant="outline" size="default" className="h-8 px-2.5 text-xs rounded-r-none border-r-0" onClick={onOpen}>Open</Button>
+            <RecentMenu recent={recent} onPick={onPickRecent} onRemove={onRemoveRecent} />
           </div>
-          <Button variant="outline" size="sm" onClick={() => onSave(false)}>Save</Button>
-          <Button variant="primary" size="sm" onClick={() => onSave(true)}>Save As</Button>
+          <Button variant="outline" size="default" className="h-8 px-2.5 text-xs" onClick={() => onSave(false)}>Save</Button>
+          <Button variant="primary" size="default" className="h-8 px-2.5 text-xs" onClick={() => onSave(true)}>Save As</Button>
         </div>
 
-        <Separator orientation="vertical" className="h-5 mx-1" />
+        <Separator orientation="vertical" className="h-5 mx-1" data-no-drag />
 
         {/* View / auto-save */}
-        <div className="flex items-center gap-0.5">
+        <div className="flex items-center gap-0.5" data-no-drag>
           <Tooltip>
             <TooltipTrigger asChild>
               <Button
@@ -398,7 +414,7 @@ export default function App() {
       {/* Body */}
       <div className="flex-1 flex min-h-0">
         {/* Sidebar */}
-        <nav className="w-44 flex-none border-r border-ink-200 dark:border-ink-800 py-3 px-2 bg-ink-50/60 dark:bg-ink-950/40">
+        <nav className="w-40 flex-none border-r border-ink-200 dark:border-ink-800 py-3 px-2 bg-ink-100/40 dark:bg-ink-950/50">
           <ul className="space-y-0.5">
             {TABS.map((t) => {
               const count = t.hint?.(config);
@@ -407,10 +423,10 @@ export default function App() {
                 <li key={t.id}>
                   <button
                     className={cn(
-                      "w-full flex items-center gap-2 px-2.5 h-8 rounded-md text-sm transition",
+                      "w-full flex items-center gap-2 px-2.5 h-8 rounded-md text-sm transition-colors",
                       active
                         ? "bg-accent text-white shadow-card"
-                        : "text-ink-700 dark:text-ink-300 hover:bg-ink-100 dark:hover:bg-ink-800/60",
+                        : "text-ink-700 dark:text-ink-300 hover:bg-ink-200/60 dark:hover:bg-ink-800/60",
                     )}
                     onClick={() => {
                       setTab(t.id);
@@ -430,110 +446,46 @@ export default function App() {
           </ul>
         </nav>
 
-        {/* Main */}
-        <main className="flex-1 min-w-0 flex">
-          <section className="flex-1 min-w-0 overflow-auto p-5 space-y-3">
-            {tab === "general" && (
-              <>
-                <h2 className="text-base font-semibold">[General]</h2>
-                <p className="text-sm text-ink-500">General settings — DNS, log level, proxy bypass, etc.</p>
-                <IssuesBanner issues={issues} scope="general" />
-                <KVTable
-                  rows={config.general}
-                  onChange={(general) => mutate({ ...config, general })}
-                  keyPlaceholder="loglevel"
-                  valuePlaceholder="notify"
-                />
-              </>
-            )}
-            {tab === "replica" && (
-              <>
-                <h2 className="text-base font-semibold">[Replica]</h2>
-                <KVTable
-                  rows={config.replica}
-                  onChange={(replica) => mutate({ ...config, replica })}
-                />
-              </>
-            )}
-            {tab === "proxy" && (
-              <>
-                <h2 className="text-base font-semibold">[Proxy]</h2>
-                <p className="text-sm text-ink-500">Proxy servers — supports structured editing and raw mode toggle.</p>
-                <IssuesBanner issues={issues} scope="proxy" />
-                <ProxyEditor
-                  items={config.proxy}
-                  onChange={(proxy) => mutate({ ...config, proxy })}
-                />
-              </>
-            )}
-            {tab === "group" && (
-              <>
-                <h2 className="text-base font-semibold">[Proxy Group]</h2>
-                <p className="text-sm text-ink-500">Policy groups — select / url-test / fallback / load-balance. Members can be picked from proxies or other groups.</p>
-                <IssuesBanner issues={issues} scope="group" />
-                <ProxyGroupEditor
-                  items={config.proxy_group}
-                  availablePolicies={policies}
-                  onChange={(proxy_group) => mutate({ ...config, proxy_group })}
-                />
-              </>
-            )}
-            {tab === "rule" && (
-              <>
-                <h2 className="text-base font-semibold">[Rule]</h2>
-                <p className="text-sm text-ink-500">Rules are matched in order. FINAL acts as the catch-all fallback.</p>
-                <IssuesBanner issues={issues} scope="rule" onJumpToRule={jumpToRule} />
-                <RulesEditor
-                  rules={config.rule}
+        {/* Main area: resizable split between editor pane and preview */}
+        <main className="flex-1 min-w-0">
+          {showPreview ? (
+            <PanelGroup orientation="horizontal">
+              <Panel defaultSize={62} minSize={40} className="min-w-0">
+                <EditorPane
+                  tab={tab}
+                  config={config}
+                  mutate={mutate}
+                  issues={issues}
+                  jumpToRule={jumpToRule}
                   policies={policies}
-                  onChange={(rule) => mutate({ ...config, rule })}
-                  highlightIndex={highlight}
+                  highlight={highlight}
+                  ruleSets={ruleSets}
+                  setRuleSets={setRuleSets}
+                  ruleSetMap={ruleSetMap}
+                  referencedRuleSets={referencedRuleSets}
                 />
-              </>
-            )}
-            {tab === "tester" && (
-              <>
-                <h2 className="text-base font-semibold">Rule Tester</h2>
-                <p className="text-sm text-ink-500">
-                  Test the current rule list in order and jump to the first matching rule.
-                </p>
-                <RuleSetsPanel
-                  referenced={referencedRuleSets}
-                  bindings={ruleSets}
-                  onChange={setRuleSets}
-                />
-                <RuleTester
-                  rules={config.rule}
-                  ruleSets={ruleSetMap}
-                  onJumpTo={jumpToRule}
-                />
-              </>
-            )}
-            {tab === "other" && (
-              <>
-                <h2 className="text-base font-semibold">Other Sections</h2>
-                <p className="text-sm text-ink-500">Unrecognized sections are preserved as-is.</p>
-                {config.other_sections.length === 0 && (
-                  <Card className="py-10 text-center text-ink-400 text-sm">None</Card>
-                )}
-                {config.other_sections.map(([name, body], i) => (
-                  <Card key={i}>
-                    <div className="flex items-center px-3 py-2 border-b border-ink-100 dark:border-ink-800/60">
-                      <div className="font-mono text-sm">[{name}]</div>
-                    </div>
-                    <pre className="px-3 py-2 font-mono text-[12.5px] whitespace-pre overflow-auto max-h-[280px]">
-                      {body}
-                    </pre>
-                  </Card>
-                ))}
-              </>
-            )}
-          </section>
-
-          {showPreview && (
-            <aside className="w-[420px] flex-none border-l border-ink-200 dark:border-ink-800 p-3 bg-ink-50/60 dark:bg-ink-950/40">
-              <RawPreview config={config} />
-            </aside>
+              </Panel>
+              <PanelResizeHandle className="w-1.5 bg-ink-200/60 dark:bg-ink-800/60 hover:bg-accent/40 transition-colors cursor-col-resize" />
+              <Panel defaultSize={38} minSize={24} className="min-w-0">
+                <div className="h-full p-3 bg-ink-100/30 dark:bg-ink-950/40">
+                  <MonacoPreview config={config} onChange={mutate} isDark={isDark} />
+                </div>
+              </Panel>
+            </PanelGroup>
+          ) : (
+            <EditorPane
+              tab={tab}
+              config={config}
+              mutate={mutate}
+              issues={issues}
+              jumpToRule={jumpToRule}
+              policies={policies}
+              highlight={highlight}
+              ruleSets={ruleSets}
+              setRuleSets={setRuleSets}
+              ruleSetMap={ruleSetMap}
+              referencedRuleSets={referencedRuleSets}
+            />
           )}
         </main>
       </div>
@@ -581,5 +533,133 @@ export default function App() {
       />
     </div>
     </TooltipProvider>
+  );
+}
+
+interface EditorPaneProps {
+  tab: TabId;
+  config: SurgeConfig;
+  mutate: (cfg: SurgeConfig) => void;
+  issues: ReturnType<typeof validate>;
+  jumpToRule: (i: number) => void;
+  policies: string[];
+  highlight: number | null;
+  ruleSets: RuleSetBinding[];
+  setRuleSets: (b: RuleSetBinding[]) => void;
+  ruleSetMap: Record<string, import("./types").RuleItem[]>;
+  referencedRuleSets: string[];
+}
+
+function EditorPane({
+  tab,
+  config,
+  mutate,
+  issues,
+  jumpToRule,
+  policies,
+  highlight,
+  ruleSets,
+  setRuleSets,
+  ruleSetMap,
+  referencedRuleSets,
+}: EditorPaneProps) {
+  return (
+    <section className="h-full overflow-auto p-5 space-y-3">
+      {tab === "general" && (
+        <>
+          <h2 className="text-base font-semibold">[General]</h2>
+          <p className="text-sm text-ink-500">General settings — DNS, log level, proxy bypass, etc.</p>
+          <IssuesBanner issues={issues} scope="general" />
+          <KVTable
+            rows={config.general}
+            onChange={(general) => mutate({ ...config, general })}
+            keyPlaceholder="loglevel"
+            valuePlaceholder="notify"
+          />
+        </>
+      )}
+      {tab === "replica" && (
+        <>
+          <h2 className="text-base font-semibold">[Replica]</h2>
+          <KVTable
+            rows={config.replica}
+            onChange={(replica) => mutate({ ...config, replica })}
+          />
+        </>
+      )}
+      {tab === "proxy" && (
+        <>
+          <h2 className="text-base font-semibold">[Proxy]</h2>
+          <p className="text-sm text-ink-500">Proxy servers — supports structured editing and raw mode toggle.</p>
+          <IssuesBanner issues={issues} scope="proxy" />
+          <ProxyEditor
+            items={config.proxy}
+            onChange={(proxy) => mutate({ ...config, proxy })}
+          />
+        </>
+      )}
+      {tab === "group" && (
+        <>
+          <h2 className="text-base font-semibold">[Proxy Group]</h2>
+          <p className="text-sm text-ink-500">Policy groups — select / url-test / fallback / load-balance. Members can be picked from proxies or other groups.</p>
+          <IssuesBanner issues={issues} scope="group" />
+          <ProxyGroupEditor
+            items={config.proxy_group}
+            availablePolicies={policies}
+            onChange={(proxy_group) => mutate({ ...config, proxy_group })}
+          />
+        </>
+      )}
+      {tab === "rule" && (
+        <>
+          <h2 className="text-base font-semibold">[Rule]</h2>
+          <p className="text-sm text-ink-500">Rules are matched in order. FINAL acts as the catch-all fallback.</p>
+          <IssuesBanner issues={issues} scope="rule" onJumpToRule={jumpToRule} />
+          <RulesEditor
+            rules={config.rule}
+            policies={policies}
+            onChange={(rule) => mutate({ ...config, rule })}
+            highlightIndex={highlight}
+          />
+        </>
+      )}
+      {tab === "tester" && (
+        <>
+          <h2 className="text-base font-semibold">Rule Tester</h2>
+          <p className="text-sm text-ink-500">
+            Test the current rule list in order and jump to the first matching rule.
+          </p>
+          <RuleSetsPanel
+            referenced={referencedRuleSets}
+            bindings={ruleSets}
+            onChange={setRuleSets}
+          />
+          <RuleTester
+            rules={config.rule}
+            ruleSets={ruleSetMap}
+            onJumpTo={jumpToRule}
+          />
+        </>
+      )}
+      {tab === "other" && (
+        <>
+          <h2 className="text-base font-semibold">Other Sections</h2>
+          <p className="text-sm text-ink-500">Unrecognized sections are preserved as-is.</p>
+          {config.other_sections.length === 0 && (
+            <Card className="py-10 text-center text-ink-400 text-sm">None</Card>
+          )}
+          {config.other_sections.map(([name, body], i) => (
+            <Card key={i}>
+              <div className="flex items-center px-3 py-2 border-b border-ink-100 dark:border-ink-800/60">
+                <div className="font-mono text-sm">[{name}]</div>
+              </div>
+              <pre className="px-3 py-2 font-mono text-[12.5px] whitespace-pre overflow-auto max-h-[280px]">
+                {body}
+              </pre>
+            </Card>
+          ))}
+        </>
+      )}
+    </section>
   );
 }

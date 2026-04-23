@@ -9,7 +9,6 @@ import {
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import {
   Select,
   SelectContent,
@@ -137,7 +136,7 @@ export function ProxyGroupEditor({ items, availablePolicies, onChange }: Props) 
               <Button
                 variant="ghost"
                 size="icon"
-                className="w-7 h-8 text-ink-400 hover:text-red-500 flex-none"
+                className="w-7 h-8 text-ink-400 hover:text-destructive hover:bg-destructive/10 flex-none"
                 onClick={() => remove(i)}
               >
                 <X className="h-3.5 w-3.5" />
@@ -249,7 +248,7 @@ export function ProxyGroupEditor({ items, availablePolicies, onChange }: Props) 
                           <Button
                             variant="ghost"
                             size="icon"
-                            className="w-6 h-6 text-ink-400 hover:text-red-500"
+                            className="w-6 h-6 text-ink-400 hover:text-destructive hover:bg-destructive/10"
                             onClick={() => removeParam(pi)}
                           >
                             <X className="h-3.5 w-3.5" />
