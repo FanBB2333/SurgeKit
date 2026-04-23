@@ -1,11 +1,11 @@
 # SurgeKit
 
-[![CI](https://github.com/L1ght/SurgeKit/actions/workflows/ci.yml/badge.svg)](https://github.com/L1ght/SurgeKit/actions/workflows/ci.yml)
-[![Pages](https://github.com/L1ght/SurgeKit/actions/workflows/pages.yml/badge.svg)](https://github.com/L1ght/SurgeKit/actions/workflows/pages.yml)
+[![CI](https://github.com/FanBB2333/SurgeKit/actions/workflows/ci.yml/badge.svg)](https://github.com/FanBB2333/SurgeKit/actions/workflows/ci.yml)
+[![Pages](https://github.com/FanBB2333/SurgeKit/actions/workflows/pages.yml/badge.svg)](https://github.com/FanBB2333/SurgeKit/actions/workflows/pages.yml)
 
 一个基于 **Tauri v2 + React + Rust** 的桌面工具，用结构化编辑、实时预览与规则匹配测试，取代手写 `.conf` 的繁琐。
 
-> **展示站点**：<https://l1ght.github.io/SurgeKit/>
+> **展示站点**：<https://fanbb2333.github.io/SurgeKit/>
 
 ## 功能亮点
 
