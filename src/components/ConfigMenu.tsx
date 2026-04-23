@@ -79,7 +79,7 @@ export function ConfigMenu({
         </button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start" className="w-[320px]">
-        <DropdownMenuLabel className="text-[11px] uppercase tracking-wider text-ink-400">
+        <DropdownMenuLabel inset className="text-[11px] uppercase tracking-wider text-ink-400">
           New
         </DropdownMenuLabel>
         <DropdownMenuItem onClick={onNewEmpty}>
@@ -92,7 +92,7 @@ export function ConfigMenu({
         </DropdownMenuItem>
 
         <DropdownMenuSeparator />
-        <DropdownMenuLabel className="text-[11px] uppercase tracking-wider text-ink-400">
+        <DropdownMenuLabel inset className="text-[11px] uppercase tracking-wider text-ink-400">
           Open
         </DropdownMenuLabel>
         <DropdownMenuItem onClick={onOpen}>

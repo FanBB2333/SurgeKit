@@ -36,3 +36,6 @@ export const listSurgeProfiles = (custom?: string | null): Promise<ProfileEntry[
 
 export const createEmptyConf = (path: string, content: string): Promise<void> =>
   invoke("create_empty_conf", { path, content });
+
+export const openInIde = (path: string, ide: string): Promise<void> =>
+  invoke("open_in_ide", { path, ide });

@@ -4,12 +4,18 @@ import { parseConf, serializeConf } from "../api";
 import { SurgeConfig } from "../types";
 import { Card, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Copy, Check } from "lucide-react";
+import { Copy, Check, ChevronsRight } from "lucide-react";
+import {
+  Tooltip,
+  TooltipTrigger,
+  TooltipContent,
+} from "@/components/ui/tooltip";
 
 interface Props {
   config: SurgeConfig;
   onChange: (cfg: SurgeConfig) => void;
   isDark: boolean;
+  onHide?: () => void;
 }
 
 const SURGE_THEME_LIGHT = "surgekit-light";
@@ -83,7 +89,7 @@ function registerSurgeLanguage(monaco: Monaco) {
   });
 }
 
-export function MonacoPreview({ config, onChange, isDark }: Props) {
+export function MonacoPreview({ config, onChange, isDark, onHide }: Props) {
   const [text, setText] = useState("");
   const [copied, setCopied] = useState(false);
   const [parseError, setParseError] = useState<string | null>(null);
@@ -142,6 +148,22 @@ export function MonacoPreview({ config, onChange, isDark }: Props) {
   return (
     <Card className="h-full flex flex-col overflow-hidden">
       <CardHeader>
+        {onHide && (
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button
+                variant="ghost"
+                size="icon"
+                className="h-7 w-7 -ml-1 text-ink-400 hover:text-ink-700 dark:hover:text-ink-100"
+                onClick={onHide}
+                aria-label="Hide preview"
+              >
+                <ChevronsRight className="h-4 w-4" />
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent side="bottom">Hide preview</TooltipContent>
+          </Tooltip>
+        )}
         <CardTitle>Preview · Editable</CardTitle>
         {parseError && (
           <span className="text-[11px] text-destructive truncate" title={parseError}>

@@ -5,6 +5,9 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { RuleTestFlow } from "./RuleTestFlow";
+import { GitBranch, List } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 interface Props {
   rules: RuleItem[];
@@ -35,6 +38,13 @@ export function RuleTester({ rules, ruleSets, onJumpTo }: Props) {
   const [result, setResult] = useState<MatchResult | null>(null);
   const [history, setHistory] = useState<{ q: string; r: MatchResult }[]>([]);
   const [showHint, setShowHint] = useState(false);
+  const [view, setView] = useState<"summary" | "flow">(
+    () => (localStorage.getItem("surgekit.tester.view") as "summary" | "flow") || "summary"
+  );
+  const setViewPersist = (v: "summary" | "flow") => {
+    setView(v);
+    localStorage.setItem("surgekit.tester.view", v);
+  };
 
   const run = async (value?: string) => {
     const q = (value ?? input).trim();
@@ -50,6 +60,36 @@ export function RuleTester({ rules, ruleSets, onJumpTo }: Props) {
         <CardHeader>
           <CardTitle>Rule Tester</CardTitle>
           <div className="flex-1" />
+          <div className="inline-flex items-center rounded-md border border-ink-200 dark:border-ink-800 bg-ink-50/60 dark:bg-ink-900/40 overflow-hidden mr-1">
+            <button
+              type="button"
+              onClick={() => setViewPersist("summary")}
+              className={cn(
+                "flex items-center gap-1 px-2 h-7 text-[11px] font-medium transition-colors",
+                view === "summary"
+                  ? "bg-accent text-white"
+                  : "text-ink-500 hover:text-ink-700 dark:hover:text-ink-200"
+              )}
+              title="Compact result"
+            >
+              <List className="h-3 w-3" />
+              Summary
+            </button>
+            <button
+              type="button"
+              onClick={() => setViewPersist("flow")}
+              className={cn(
+                "flex items-center gap-1 px-2 h-7 text-[11px] font-medium transition-colors",
+                view === "flow"
+                  ? "bg-accent text-white"
+                  : "text-ink-500 hover:text-ink-700 dark:hover:text-ink-200"
+              )}
+              title="Node & branch visualization"
+            >
+              <GitBranch className="h-3 w-3" />
+              Flow
+            </button>
+          </div>
           <Button
             variant="ghost"
             size="sm"
@@ -105,7 +145,23 @@ export function RuleTester({ rules, ruleSets, onJumpTo }: Props) {
         </CardContent>
       </Card>
 
-      {result && (
+      {result && view === "flow" && (
+        <Card>
+          <CardHeader>
+            <CardTitle>Match Flow</CardTitle>
+          </CardHeader>
+          <CardContent className="pt-2">
+            <RuleTestFlow
+              rules={rules}
+              result={result}
+              ruleSets={ruleSets}
+              onJumpTo={onJumpTo}
+            />
+          </CardContent>
+        </Card>
+      )}
+
+      {result && view === "summary" && (
         <Card className={result.matched ? "border-accent/40" : "border-amber-400/60"}>
           <CardContent className="pt-3">
             {result.matched && result.rule ? (

@@ -77,7 +77,7 @@ export function RulesEditor({ rules, policies, onChange, highlightIndex }: Props
       </div>
 
       <Card className="overflow-hidden">
-        <div className="grid grid-cols-[36px_140px_minmax(120px,1fr)_140px_110px_84px] text-xs uppercase tracking-wider text-ink-500 px-3 py-2 border-b border-ink-100 dark:border-ink-800/60">
+        <div className="grid grid-cols-[36px_170px_minmax(120px,1fr)_140px_110px_84px] text-xs uppercase tracking-wider text-ink-500 px-3 py-2 border-b border-ink-100 dark:border-ink-800/60">
           <div>#</div>
           <div>Type</div>
           <div>Value</div>
@@ -97,14 +97,14 @@ export function RulesEditor({ rules, policies, onChange, highlightIndex }: Props
             <div
               key={i}
               className={cn(
-                "grid grid-cols-[36px_140px_minmax(120px,1fr)_140px_110px_84px] px-3 py-1.5 items-center gap-1",
+                "grid grid-cols-[36px_170px_minmax(120px,1fr)_140px_110px_84px] px-3 py-1.5 items-center gap-1",
                 "border-t border-ink-100 dark:border-ink-800/60 transition-colors",
                 isHit ? "bg-accent-soft dark:bg-accent/15" : "hover:bg-ink-100/50 dark:hover:bg-ink-800/30",
               )}
             >
               <div className="font-mono text-xs text-ink-400">{i + 1}</div>
               <Select value={r.type} onValueChange={(v) => update(i, { type: v })}>
-                <SelectTrigger className="h-7 text-[13px] font-mono">
+                <SelectTrigger className="h-7 text-[13px] font-mono whitespace-nowrap [&>span]:truncate [&>span]:min-w-0">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>

@@ -111,6 +111,87 @@ fn list_surge_profiles(custom: Option<String>) -> Result<Vec<ProfileEntry>, Stri
 }
 
 #[tauri::command]
+fn open_in_ide(path: String, ide: String) -> Result<(), String> {
+    use std::process::Command;
+
+    let p = std::path::Path::new(&path);
+    if !p.exists() {
+        return Err(format!("File does not exist: {}", path));
+    }
+
+    let key = ide.to_lowercase();
+
+    #[cfg(target_os = "macos")]
+    {
+        // Map editor key -> macOS app bundle name
+        let app_name: Option<&str> = match key.as_str() {
+            "vscode" | "code" | "visual-studio-code" => Some("Visual Studio Code"),
+            "cursor" => Some("Cursor"),
+            "sublime" | "subl" | "sublime-text" => Some("Sublime Text"),
+            "zed" => Some("Zed"),
+            "webstorm" => Some("WebStorm"),
+            "idea" | "intellij" => Some("IntelliJ IDEA"),
+            "pycharm" => Some("PyCharm"),
+            "nova" => Some("Nova"),
+            "xcode" => Some("Xcode"),
+            "textmate" | "mate" => Some("TextMate"),
+            "bbedit" => Some("BBEdit"),
+            "default" => None,
+            _ => None,
+        };
+        let mut cmd = Command::new("open");
+        if let Some(app) = app_name {
+            cmd.arg("-a").arg(app);
+        }
+        cmd.arg(&path);
+        let out = cmd.output().map_err(|e| format!("spawn failed: {}", e))?;
+        if !out.status.success() {
+            let stderr = String::from_utf8_lossy(&out.stderr).trim().to_string();
+            return Err(if stderr.is_empty() {
+                format!("open failed (exit {})", out.status)
+            } else {
+                stderr
+            });
+        }
+        return Ok(());
+    }
+
+    #[cfg(not(target_os = "macos"))]
+    {
+        // Map editor key -> CLI binary likely on PATH
+        let bin: &str = match key.as_str() {
+            "vscode" | "code" | "visual-studio-code" => "code",
+            "cursor" => "cursor",
+            "sublime" | "subl" | "sublime-text" => "subl",
+            "zed" => "zed",
+            "webstorm" => "webstorm",
+            "idea" | "intellij" => "idea",
+            "pycharm" => "pycharm",
+            "default" => {
+                #[cfg(target_os = "windows")]
+                {
+                    return Command::new("cmd")
+                        .args(["/C", "start", "", &path])
+                        .status()
+                        .map(|_| ())
+                        .map_err(|e| format!("start failed: {}", e));
+                }
+                #[cfg(all(not(target_os = "windows"), not(target_os = "macos")))]
+                {
+                    "xdg-open"
+                }
+            }
+            other => other,
+        };
+        Command::new(bin)
+            .arg(&path)
+            .spawn()
+            .map(|_| ())
+            .map_err(|e| format!("spawn {} failed: {}", bin, e))
+    }
+}
+
+#[tauri::command]
 fn create_empty_conf(path: String, content: String) -> Result<(), String> {
     let p = std::path::Path::new(&path);
     if p.exists() {
@@ -137,7 +218,8 @@ pub fn run() {
             load_rule_set,
             surge_profiles_dir,
             list_surge_profiles,
-            create_empty_conf
+            create_empty_conf,
+            open_in_ide
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

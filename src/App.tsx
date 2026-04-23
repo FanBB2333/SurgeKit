@@ -18,6 +18,7 @@ import { IssuesBanner } from "./components/IssuesBanner";
 import { ThemeSwitch } from "./components/ThemeSwitch";
 import { RuleSetsPanel, type RuleSetBinding } from "./components/RuleSetsPanel";
 import { ConfigMenu } from "./components/ConfigMenu";
+import { OpenInIdeMenu } from "./components/OpenInIdeMenu";
 import { SettingsDialog } from "./components/SettingsDialog";
 import { validate } from "./validate";
 import { useTheme } from "./theme";
@@ -30,7 +31,7 @@ import {
   TooltipTrigger,
   TooltipContent,
 } from "@/components/ui/tooltip";
-import { Undo2, Redo2, Eye, EyeOff, Zap, Settings as SettingsIcon } from "lucide-react";
+import { Undo2, Redo2, Eye, Zap, Settings as SettingsIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 type TabId =
@@ -402,6 +403,7 @@ export default function App() {
           </div>
           <Button variant="outline" size="default" className="h-8 px-2.5 text-xs" onClick={() => onSave(false)}>Save</Button>
           <Button variant="primary" size="default" className="h-8 px-2.5 text-xs" onClick={() => onSave(true)}>Save As</Button>
+          <OpenInIdeMenu path={path} onFlash={flash} />
         </div>
 
         <Separator orientation="vertical" className="h-5 mx-1" data-no-drag />
@@ -425,14 +427,16 @@ export default function App() {
             </TooltipTrigger>
             <TooltipContent>{autoSave ? "Auto-save enabled (click to disable)" : "Click to enable auto-save"}</TooltipContent>
           </Tooltip>
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Button variant="ghost" size="icon" className="h-8 w-8 text-ink-500" onClick={() => setShowPreview((v) => !v)}>
-                {showPreview ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent>{showPreview ? "Hide preview" : "Show preview"}</TooltipContent>
-          </Tooltip>
+          {!showPreview && (
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button variant="ghost" size="icon" className="h-8 w-8 text-ink-500" onClick={() => setShowPreview(true)}>
+                  <Eye className="h-4 w-4" />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent>Show preview</TooltipContent>
+            </Tooltip>
+          )}
           <ThemeSwitch mode={theme.mode} onChange={theme.setMode} />
           <Tooltip>
             <TooltipTrigger asChild>
@@ -507,7 +511,12 @@ export default function App() {
               <PanelResizeHandle className="w-1.5 bg-ink-200/60 dark:bg-ink-800/60 hover:bg-accent/40 transition-colors cursor-col-resize" />
               <Panel defaultSize={38} minSize={24} className="min-w-0">
                 <div className="preview-enter h-full p-3 bg-ink-100/30 dark:bg-ink-950/40">
-                  <MonacoPreview config={config} onChange={mutate} isDark={isDark} />
+                  <MonacoPreview
+                    config={config}
+                    onChange={mutate}
+                    isDark={isDark}
+                    onHide={() => setShowPreview(false)}
+                  />
                 </div>
               </Panel>
             </PanelGroup>
