@@ -1,0 +1,142 @@
+import { useMemo, useState } from "react";
+import { RULE_TYPES, RuleItem } from "../types";
+
+interface Props {
+  rules: RuleItem[];
+  policies: string[];
+  onChange: (rules: RuleItem[]) => void;
+  highlightIndex?: number | null;
+}
+
+export function RulesEditor({ rules, policies, onChange, highlightIndex }: Props) {
+  const [query, setQuery] = useState("");
+
+  const filtered = useMemo(() => {
+    if (!query.trim()) return rules.map((r, i) => ({ r, i }));
+    const q = query.toLowerCase();
+    return rules
+      .map((r, i) => ({ r, i }))
+      .filter(
+        ({ r }) =>
+          r.type.toLowerCase().includes(q) ||
+          r.value.toLowerCase().includes(q) ||
+          r.policy.toLowerCase().includes(q)
+      );
+  }, [rules, query]);
+
+  const update = (i: number, patch: Partial<RuleItem>) =>
+    onChange(rules.map((r, idx) => (idx === i ? { ...r, ...patch } : r)));
+  const remove = (i: number) => onChange(rules.filter((_, idx) => idx !== i));
+  const add = () =>
+    onChange([
+      ...rules,
+      {
+        type: "DOMAIN-SUFFIX",
+        value: "",
+        policy: policies[0] ?? "DIRECT",
+        options: [],
+        comment: null,
+      },
+    ]);
+  const move = (i: number, dir: -1 | 1) => {
+    const j = i + dir;
+    if (j < 0 || j >= rules.length) return;
+    const next = rules.slice();
+    [next[i], next[j]] = [next[j], next[i]];
+    onChange(next);
+  };
+
+  return (
+    <div className="space-y-3">
+      <div className="flex items-center gap-2">
+        <input
+          className="input input-mono max-w-[280px]"
+          placeholder="搜索规则…"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+        />
+        <span className="text-xs text-ink-500">{rules.length} 条</span>
+        <div className="flex-1" />
+        <button className="btn" onClick={add}>+ 添加规则</button>
+      </div>
+
+      <div className="card overflow-hidden">
+        <div className="grid grid-cols-[40px_160px_1fr_160px_120px_60px] text-xs uppercase tracking-wider text-ink-500 px-3 py-2 border-b border-ink-100 dark:border-ink-800/60">
+          <div>#</div>
+          <div>Type</div>
+          <div>Value</div>
+          <div>Policy</div>
+          <div>Options</div>
+          <div></div>
+        </div>
+        {filtered.length === 0 && (
+          <div className="py-10 text-center text-ink-400 text-sm">
+            {rules.length === 0 ? "暂无规则，点击右上角添加" : "没有匹配的规则"}
+          </div>
+        )}
+        {filtered.map(({ r, i }) => {
+          const isFinal = r.type === "FINAL";
+          const isHit = highlightIndex === i;
+          return (
+            <div
+              key={i}
+              className={[
+                "grid grid-cols-[40px_160px_1fr_160px_120px_60px] px-3 py-1.5 items-center gap-1",
+                "border-t border-ink-100 dark:border-ink-800/60",
+                isHit ? "bg-accent-soft dark:bg-accent/10" : "",
+              ].join(" ")}
+            >
+              <div className="font-mono text-xs text-ink-400">{i + 1}</div>
+              <select
+                className="input input-mono pr-1"
+                value={r.type}
+                onChange={(e) => update(i, { type: e.target.value })}
+              >
+                {RULE_TYPES.map((t) => (
+                  <option key={t} value={t}>{t}</option>
+                ))}
+              </select>
+              <input
+                className="input input-mono"
+                value={r.value}
+                disabled={isFinal}
+                placeholder={isFinal ? "—" : "example.com / 10.0.0.0/8 / CN"}
+                onChange={(e) => update(i, { value: e.target.value })}
+              />
+              <input
+                className="input input-mono"
+                list="policy-list"
+                value={r.policy}
+                onChange={(e) => update(i, { policy: e.target.value })}
+              />
+              <input
+                className="input input-mono"
+                value={r.options.join(",")}
+                placeholder="no-resolve"
+                onChange={(e) =>
+                  update(i, {
+                    options: e.target.value
+                      .split(",")
+                      .map((s) => s.trim())
+                      .filter(Boolean),
+                  })
+                }
+              />
+              <div className="flex items-center justify-end gap-0.5">
+                <button className="btn-ghost w-6 h-6 rounded text-ink-400 hover:text-ink-700 dark:hover:text-ink-100 text-xs" onClick={() => move(i, -1)} title="上移">↑</button>
+                <button className="btn-ghost w-6 h-6 rounded text-ink-400 hover:text-ink-700 dark:hover:text-ink-100 text-xs" onClick={() => move(i, 1)} title="下移">↓</button>
+                <button className="btn-ghost w-6 h-6 rounded text-ink-400 hover:text-red-500" onClick={() => remove(i)} title="删除">×</button>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      <datalist id="policy-list">
+        {policies.map((p) => (
+          <option key={p} value={p} />
+        ))}
+      </datalist>
+    </div>
+  );
+}
