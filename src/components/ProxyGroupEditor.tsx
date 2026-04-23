@@ -46,6 +46,13 @@ export function ProxyGroupEditor({ items, availablePolicies, onChange }: Props) 
 
   return (
     <div className="space-y-2">
+      <div className="text-[12px] text-ink-500 leading-relaxed bg-ink-100/50 dark:bg-ink-900/40 border border-ink-200/60 dark:border-ink-800/60 rounded-md px-3 py-2">
+        A policy group bundles proxies (or other groups) and decides which to use.
+        <b> select</b> = manual switch · <b>url-test</b> = pick lowest latency ·
+        <b> fallback</b> = use first reachable · <b>load-balance</b> = round-robin.
+        <b> Members</b> are the candidate policies; <b>Parameters</b> tune behaviour
+        (e.g. <code>url</code>, <code>interval</code>, <code>tolerance</code>).
+      </div>
       {items.length === 0 && (
         <Card className="py-10 text-center text-ink-400 text-sm">No policy groups yet</Card>
       )}
@@ -92,6 +99,13 @@ export function ProxyGroupEditor({ items, availablePolicies, onChange }: Props) 
 
         return (
           <Card key={i} className="p-3 space-y-2.5">
+            {!showRaw && (
+              <div className="flex items-center gap-2 text-[10.5px] uppercase tracking-wider text-ink-400 font-medium">
+                <span className="w-[220px] flex-none">Name</span>
+                <span className="w-[14px] flex-none" />
+                <span className="w-[140px] flex-none">Type</span>
+              </div>
+            )}
             <div className="flex items-center gap-2">
               <Input
                 mono

@@ -117,19 +117,70 @@ body {
   outline: none;
 }
 
-/* Tauri immersive titlebar: ensure draggable region works smoothly */
-[data-tauri-drag-region] {
+/* Tauri immersive titlebar: ensure draggable region works smoothly.
+   `-webkit-app-region` is NOT inherited, so we must set it on every
+   descendant of the drag region; interactive elements override to no-drag. */
+[data-tauri-drag-region],
+[data-tauri-drag-region] * {
   -webkit-app-region: drag;
-  user-select: none;
   cursor: default;
 }
 [data-tauri-drag-region] button,
+[data-tauri-drag-region] button *,
 [data-tauri-drag-region] a,
+[data-tauri-drag-region] a *,
 [data-tauri-drag-region] input,
 [data-tauri-drag-region] select,
+[data-tauri-drag-region] textarea,
 [data-tauri-drag-region] [role="button"],
-[data-tauri-drag-region] [data-no-drag] {
+[data-tauri-drag-region] [role="button"] *,
+[data-tauri-drag-region] [role="combobox"],
+[data-tauri-drag-region] [data-no-drag],
+[data-tauri-drag-region] [data-no-drag] * {
   -webkit-app-region: no-drag;
+}
+
+/* Globally disable text selection on click-only controls */
+button,
+[role="button"],
+[role="menuitem"],
+[role="tab"],
+[role="option"],
+[role="checkbox"],
+[role="switch"],
+[role="combobox"] {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* Smooth nonlinear motion preset for layout/state transitions */
+.surge-ease {
+  transition-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+/* Preview pane mount/unmount animations */
+@keyframes preview-in {
+  0% { opacity: 0; transform: translateX(16px); }
+  100% { opacity: 1; transform: translateX(0); }
+}
+@keyframes preview-out {
+  0% { opacity: 1; transform: translateX(0); }
+  100% { opacity: 0; transform: translateX(16px); }
+}
+.preview-enter {
+  animation: preview-in 320ms cubic-bezier(0.32, 0.72, 0, 1) both;
+}
+.preview-exit {
+  animation: preview-out 200ms cubic-bezier(0.32, 0.72, 0, 1) both;
+}
+
+/* Tab content soft fade-in */
+@keyframes pane-in {
+  0% { opacity: 0; transform: translateY(4px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+.pane-enter {
+  animation: pane-in 240ms cubic-bezier(0.32, 0.72, 0, 1) both;
 }
 
 /* Resizable panels handle styling */

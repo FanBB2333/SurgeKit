@@ -17,6 +17,8 @@ import { RecentMenu } from "./components/RecentMenu";
 import { IssuesBanner } from "./components/IssuesBanner";
 import { ThemeSwitch } from "./components/ThemeSwitch";
 import { RuleSetsPanel, type RuleSetBinding } from "./components/RuleSetsPanel";
+import { ConfigMenu } from "./components/ConfigMenu";
+import { SettingsDialog } from "./components/SettingsDialog";
 import { validate } from "./validate";
 import { useTheme } from "./theme";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -28,7 +30,7 @@ import {
   TooltipTrigger,
   TooltipContent,
 } from "@/components/ui/tooltip";
-import { Undo2, Redo2, Eye, EyeOff, Zap } from "lucide-react";
+import { Undo2, Redo2, Eye, EyeOff, Zap, Settings as SettingsIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 type TabId =
@@ -71,6 +73,10 @@ export default function App() {
   const [autoSave, setAutoSave] = useState<boolean>(
     () => localStorage.getItem("surgekit.autoSave") === "true"
   );
+  const [surgeDir, setSurgeDir] = useState<string | null>(
+    () => localStorage.getItem("surgekit.surgeDir")
+  );
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const [externalChange, setExternalChange] = useState(false);
   const isSavingRef = useRef(false);
   const lastKnownTextRef = useRef("");
@@ -216,6 +222,17 @@ export default function App() {
     });
   };
 
+  const onNewEmpty = () => {
+    confirmIfDirty("Start a new empty config?", "The current config has unsaved changes.", () => {
+      const cfg = emptyConfig();
+      history.reset(cfg);
+      setPath(null);
+      lastKnownTextRef.current = "";
+      setSavedHash(JSON.stringify(cfg));
+      flash("New config");
+    });
+  };
+
   // Auto-save: debounce 1.5s after config changes when dirty and a file is open
   useEffect(() => {
     if (!autoSave || !path || !dirty) return;
@@ -308,10 +325,19 @@ export default function App() {
           <div className="font-semibold tracking-tight text-ink-800 dark:text-ink-100">SurgeKit</div>
         </div>
         <Separator orientation="vertical" className="h-5 mx-2" />
-        <div className="text-sm text-ink-500 truncate max-w-[280px]" data-no-drag>
-          {fileBaseName}
-          {dirty && <span className="text-accent"> •</span>}
-        </div>
+        <ConfigMenu
+          fileBaseName={fileBaseName}
+          dirty={dirty}
+          recent={recent}
+          customDir={surgeDir}
+          hasPath={!!path}
+          onPick={onPickRecent}
+          onRemoveRecent={onRemoveRecent}
+          onNewEmpty={onNewEmpty}
+          onNewFromSample={onLoadSample}
+          onOpen={onOpen}
+          onReload={() => path && doOpenPath(path)}
+        />
 
         {/* spacer (drag region) */}
         <div className="flex-1 self-stretch" />
@@ -408,6 +434,19 @@ export default function App() {
             <TooltipContent>{showPreview ? "Hide preview" : "Show preview"}</TooltipContent>
           </Tooltip>
           <ThemeSwitch mode={theme.mode} onChange={theme.setMode} />
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button
+                variant="ghost"
+                size="icon"
+                className="h-8 w-8 text-ink-500"
+                onClick={() => setSettingsOpen(true)}
+              >
+                <SettingsIcon className="h-4 w-4" />
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>Settings</TooltipContent>
+          </Tooltip>
         </div>
       </header>
 
@@ -467,25 +506,27 @@ export default function App() {
               </Panel>
               <PanelResizeHandle className="w-1.5 bg-ink-200/60 dark:bg-ink-800/60 hover:bg-accent/40 transition-colors cursor-col-resize" />
               <Panel defaultSize={38} minSize={24} className="min-w-0">
-                <div className="h-full p-3 bg-ink-100/30 dark:bg-ink-950/40">
+                <div className="preview-enter h-full p-3 bg-ink-100/30 dark:bg-ink-950/40">
                   <MonacoPreview config={config} onChange={mutate} isDark={isDark} />
                 </div>
               </Panel>
             </PanelGroup>
           ) : (
-            <EditorPane
-              tab={tab}
-              config={config}
-              mutate={mutate}
-              issues={issues}
-              jumpToRule={jumpToRule}
-              policies={policies}
-              highlight={highlight}
-              ruleSets={ruleSets}
-              setRuleSets={setRuleSets}
-              ruleSetMap={ruleSetMap}
-              referencedRuleSets={referencedRuleSets}
-            />
+            <div className="preview-enter h-full">
+              <EditorPane
+                tab={tab}
+                config={config}
+                mutate={mutate}
+                issues={issues}
+                jumpToRule={jumpToRule}
+                policies={policies}
+                highlight={highlight}
+                ruleSets={ruleSets}
+                setRuleSets={setRuleSets}
+                ruleSetMap={ruleSetMap}
+                referencedRuleSets={referencedRuleSets}
+              />
+            </div>
           )}
         </main>
       </div>
@@ -531,6 +572,24 @@ export default function App() {
         }}
         onCancel={() => setPending(null)}
       />
+
+      <SettingsDialog
+        open={settingsOpen}
+        onOpenChange={setSettingsOpen}
+        themeMode={theme.mode}
+        onThemeChange={theme.setMode}
+        autoSave={autoSave}
+        onAutoSaveChange={(v) => {
+          setAutoSave(v);
+          localStorage.setItem("surgekit.autoSave", v ? "true" : "false");
+        }}
+        surgeDir={surgeDir}
+        onSurgeDirChange={(v) => {
+          setSurgeDir(v);
+          if (v) localStorage.setItem("surgekit.surgeDir", v);
+          else localStorage.removeItem("surgekit.surgeDir");
+        }}
+      />
     </div>
     </TooltipProvider>
   );
@@ -565,6 +624,7 @@ function EditorPane({
 }: EditorPaneProps) {
   return (
     <section className="h-full overflow-auto p-5 space-y-3">
+      <div key={tab} className="pane-enter space-y-3">
       {tab === "general" && (
         <>
           <h2 className="text-base font-semibold">[General]</h2>
@@ -660,6 +720,7 @@ function EditorPane({
           ))}
         </>
       )}
+      </div>
     </section>
   );
 }

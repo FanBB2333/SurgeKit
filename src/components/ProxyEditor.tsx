@@ -45,6 +45,12 @@ export function ProxyEditor({ items, onChange }: Props) {
 
   return (
     <div className="space-y-2">
+      <div className="text-[12px] text-ink-500 leading-relaxed bg-ink-100/50 dark:bg-ink-900/40 border border-ink-200/60 dark:border-ink-800/60 rounded-md px-3 py-2">
+        Each row defines one proxy server. <b>Name</b> is the identifier used in rules
+        and groups. <b>Type</b> is the protocol (ss / vmess / trojan / http…). <b>Server</b>
+        and <b>Port</b> are the upstream endpoint. The list below holds protocol-specific
+        <b> parameters</b> as <code>key=value</code> pairs.
+      </div>
       {items.length === 0 && (
         <Card className="py-10 text-center text-ink-400 text-sm">No proxies yet</Card>
       )}
@@ -69,6 +75,19 @@ export function ProxyEditor({ items, onChange }: Props) {
 
         return (
           <Card key={i} className="p-3 space-y-2.5">
+            {!showRaw && (
+              <div className="flex items-center gap-2 text-[10.5px] uppercase tracking-wider text-ink-400 font-medium">
+                <span className="w-[220px] flex-none">Name</span>
+                <span className="w-[14px] flex-none" />
+                <span className="w-[140px] flex-none">Type</span>
+                {!standalone && (
+                  <>
+                    <span className="flex-1 min-w-0">Server</span>
+                    <span className="w-[80px] flex-none">Port</span>
+                  </>
+                )}
+              </div>
+            )}
             <div className="flex items-center gap-2">
               <Input
                 mono
@@ -144,6 +163,9 @@ export function ProxyEditor({ items, onChange }: Props) {
 
             {!showRaw && !standalone && (
               <div className="pl-[232px] space-y-1.5">
+                <div className="text-[10.5px] uppercase tracking-wider text-ink-400 font-medium">
+                  Parameters
+                </div>
                 {p.params.map((kv, pi) => (
                   <div key={pi} className="flex items-center gap-1.5">
                     <Input

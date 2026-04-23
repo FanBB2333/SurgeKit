@@ -43,6 +43,85 @@ fn load_rule_set(path: String) -> Result<Vec<RuleItem>, String> {
     Ok(parser::parse_rule_set(&text))
 }
 
+#[derive(serde::Serialize)]
+struct ProfileEntry {
+    path: String,
+    name: String,
+}
+
+fn default_profiles_dir() -> Option<std::path::PathBuf> {
+    #[cfg(target_os = "macos")]
+    {
+        let home = std::env::var_os("HOME")?;
+        Some(
+            std::path::PathBuf::from(home)
+                .join("Library/Application Support/Surge/Profiles"),
+        )
+    }
+    #[cfg(not(target_os = "macos"))]
+    {
+        None
+    }
+}
+
+#[tauri::command]
+fn surge_profiles_dir(custom: Option<String>) -> Option<String> {
+    if let Some(c) = custom.filter(|s| !s.is_empty()) {
+        return Some(c);
+    }
+    default_profiles_dir().map(|p| p.to_string_lossy().to_string())
+}
+
+#[tauri::command]
+fn list_surge_profiles(custom: Option<String>) -> Result<Vec<ProfileEntry>, String> {
+    let dir = if let Some(c) = custom.filter(|s| !s.is_empty()) {
+        std::path::PathBuf::from(c)
+    } else {
+        match default_profiles_dir() {
+            Some(p) => p,
+            None => return Ok(vec![]),
+        }
+    };
+    if !dir.exists() {
+        return Ok(vec![]);
+    }
+    let mut out = vec![];
+    let read = fs::read_dir(&dir).map_err(|e| format!("read dir failed: {}", e))?;
+    for entry in read.flatten() {
+        let p = entry.path();
+        if !p.is_file() {
+            continue;
+        }
+        let ext = p.extension().and_then(|s| s.to_str()).unwrap_or("");
+        if ext != "conf" && ext != "txt" {
+            continue;
+        }
+        let name = p
+            .file_name()
+            .and_then(|s| s.to_str())
+            .unwrap_or("")
+            .to_string();
+        out.push(ProfileEntry {
+            path: p.to_string_lossy().to_string(),
+            name,
+        });
+    }
+    out.sort_by(|a, b| a.name.to_lowercase().cmp(&b.name.to_lowercase()));
+    Ok(out)
+}
+
+#[tauri::command]
+fn create_empty_conf(path: String, content: String) -> Result<(), String> {
+    let p = std::path::Path::new(&path);
+    if p.exists() {
+        return Err(format!("File already exists: {}", path));
+    }
+    if let Some(parent) = p.parent() {
+        fs::create_dir_all(parent).map_err(|e| format!("mkdir failed: {}", e))?;
+    }
+    fs::write(p, content).map_err(|e| format!("write failed: {}", e))
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
@@ -55,7 +134,10 @@ pub fn run() {
             read_conf,
             write_conf,
             test_rules,
-            load_rule_set
+            load_rule_set,
+            surge_profiles_dir,
+            list_surge_profiles,
+            create_empty_conf
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

@@ -22,3 +22,17 @@ export const testRules = (
 
 export const loadRuleSet = (path: string): Promise<RuleItem[]> =>
   invoke("load_rule_set", { path });
+
+export interface ProfileEntry {
+  path: string;
+  name: string;
+}
+
+export const surgeProfilesDir = (custom?: string | null): Promise<string | null> =>
+  invoke("surge_profiles_dir", { custom: custom ?? null });
+
+export const listSurgeProfiles = (custom?: string | null): Promise<ProfileEntry[]> =>
+  invoke("list_surge_profiles", { custom: custom ?? null });
+
+export const createEmptyConf = (path: string, content: string): Promise<void> =>
+  invoke("create_empty_conf", { path, content });
