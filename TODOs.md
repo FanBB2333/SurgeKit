@@ -10,7 +10,7 @@
 |---|---|
 | **名称** | SurgeKit |
 | **定位** | macOS 桌面端 Surge 配置管理工具 |
-| **框架** | Tauri v2 + Rust（后端） + Vue 3（前端） |
+| **框架** | Tauri v2 + Rust（后端） + React 19 + Vite + TypeScript（前端） |
 | **目标用户** | 使用 Surge 的普通/进阶用户 |
 | **核心价值** | 可视化编辑 `.conf` 配置，告别手写纯文本 |
 
@@ -43,15 +43,15 @@
 
 ```
 SurgeKit/
-├── 前端（Vue 3 + Vite + Tailwind CSS）
+├── 前端（React 19 + Vite + TypeScript + Tailwind CSS）
 │   ├── 配置编辑 UI
 │   ├── 规则列表组件
 │   └── 文本预览 Panel
 │
 └── 后端（Rust / Tauri Commands）
-    ├── 文件读写         → tauri-plugin-fs
+    ├── 文件读写         → 自定义 Rust command（std::fs）
     ├── 文件选择对话框   → tauri-plugin-dialog
-    └── INI 解析        → ini crate（或手写 parser）
+    └── .conf 解析      → 手写 Rust parser
 ```
 
 ---
@@ -69,15 +69,14 @@ SurgeKit/
 │   └── Cargo.toml
 │
 ├── src/                # Vue 前端
-│   ├── views/
-│   │   ├── General.vue       # [General] 编辑
-│   │   ├── Proxy.vue         # [Proxy] 编辑
-│   │   ├── ProxyGroup.vue    # [Proxy Group] 编辑
-│   │   └── Rules.vue         # [Rule] 编辑
 │   ├── components/
-│   │   ├── SectionEditor.vue
-│   │   └── TextPreview.vue
-│   └── App.vue
+│   │   ├── KVTable.tsx       # [General] / [Replica] 编辑
+│   │   ├── ProxyEditor.tsx   # [Proxy] 编辑
+│   │   ├── ProxyGroupEditor.tsx
+│   │   ├── RulesEditor.tsx   # [Rule] 编辑
+│   │   ├── RuleTester.tsx    # 规则匹配测试
+│   │   └── RawPreview.tsx    # 原始文本预览
+│   └── App.tsx
 │
 └── package.json
 ```
@@ -119,7 +118,7 @@ SurgeKit/
 
 | 类别 | 依赖 |
 |---|---|
-| 前端框架 | Vue 3 + Vite |
+| 前端框架 | React 19 + Vite + TypeScript |
 | UI 样式 | Tailwind CSS |
 | Tauri 插件 | `tauri-plugin-fs` `tauri-plugin-dialog` |
 | Rust 解析 | `ini` crate 或手写 parser |

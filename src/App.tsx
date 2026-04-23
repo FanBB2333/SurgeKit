@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { open as openDialog, save as saveDialog } from "@tauri-apps/plugin-dialog";
 import { parseConf, readConf, serializeConf, writeConf } from "./api";
 import { emptyConfig, SurgeConfig } from "./types";
@@ -53,6 +53,13 @@ export default function App() {
     null
   );
   const [ruleSets, setRuleSets] = useState<RuleSetBinding[]>([]);
+  const [autoSave, setAutoSave] = useState<boolean>(
+    () => localStorage.getItem("surgekit.autoSave") === "true"
+  );
+  const [externalChange, setExternalChange] = useState(false);
+  const isSavingRef = useRef(false);
+  const lastKnownTextRef = useRef("");
+  const autoSaveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const theme = useTheme();
 
   useEffect(() => {
@@ -125,8 +132,10 @@ export default function App() {
       const cfg = await parseConf(text);
       history.reset(cfg);
       setPath(selected);
+      lastKnownTextRef.current = text;
       setSavedHash(JSON.stringify(cfg));
       setRecent(pushRecent(selected));
+      setExternalChange(false);
       flash(`已打开 ${basename(selected)}`);
     } catch (e) {
       flash(`打开失败: ${e}`);
@@ -161,13 +170,17 @@ export default function App() {
       target = picked;
     }
     try {
+      isSavingRef.current = true;
       const text = await serializeConf(config);
       await writeConf(target, text);
+      lastKnownTextRef.current = text;
       setPath(target);
       setSavedHash(JSON.stringify(config));
       setRecent(pushRecent(target));
+      setTimeout(() => { isSavingRef.current = false; }, 500);
       flash("已保存");
     } catch (e) {
+      isSavingRef.current = false;
       flash(`保存失败: ${e}`);
     }
   };
@@ -177,10 +190,54 @@ export default function App() {
       const cfg = await parseConf(SAMPLE_CONF);
       history.reset(cfg);
       setPath(null);
+      lastKnownTextRef.current = "";
       setSavedHash(JSON.stringify(cfg));
       flash("已载入示例");
     });
   };
+
+  // Auto-save: debounce 1.5s after config changes when dirty and a file is open
+  useEffect(() => {
+    if (!autoSave || !path || !dirty) return;
+    if (autoSaveTimerRef.current) clearTimeout(autoSaveTimerRef.current);
+    autoSaveTimerRef.current = setTimeout(async () => {
+      try {
+        isSavingRef.current = true;
+        const text = await serializeConf(config);
+        await writeConf(path, text);
+        lastKnownTextRef.current = text;
+        setSavedHash(JSON.stringify(config));
+        setTimeout(() => { isSavingRef.current = false; }, 500);
+        flash("⚡ 已自动保存");
+      } catch (e) {
+        isSavingRef.current = false;
+        flash(`自动保存失败: ${e}`);
+      }
+    }, 1500);
+    return () => {
+      if (autoSaveTimerRef.current) clearTimeout(autoSaveTimerRef.current);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [config, autoSave, path, dirty]);
+
+  // File polling: detect external changes every 3s
+  useEffect(() => {
+    if (!path) return;
+    const poll = async () => {
+      if (isSavingRef.current) return;
+      try {
+        const text = await readConf(path);
+        if (lastKnownTextRef.current !== "" && text !== lastKnownTextRef.current) {
+          setExternalChange(true);
+          lastKnownTextRef.current = text; // update to avoid repeated alerts
+        }
+      } catch {
+        // file deleted or unreadable, silently ignore
+      }
+    };
+    const id = setInterval(poll, 3000);
+    return () => clearInterval(id);
+  }, [path]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -294,6 +351,20 @@ export default function App() {
         </button>
         <button className="btn btn-primary" onClick={() => onSave(true)} title="另存为 (⌘⇧S)">
           另存为
+        </button>
+        <button
+          className={[
+            "btn btn-ghost text-xs",
+            autoSave ? "text-accent" : "text-ink-500",
+          ].join(" ")}
+          onClick={() => {
+            const next = !autoSave;
+            setAutoSave(next);
+            localStorage.setItem("surgekit.autoSave", next ? "true" : "false");
+          }}
+          title={autoSave ? "已启用自动保存（点击关闭）" : "点击启用自动保存"}
+        >
+          {autoSave ? "⚡ 自动保存" : "自动保存"}
         </button>
         <button
           className="btn btn-ghost text-ink-500"
@@ -457,6 +528,27 @@ export default function App() {
       {toast && (
         <div className="fixed bottom-6 left-1/2 -translate-x-1/2 bg-ink-900 text-white text-sm px-3 py-1.5 rounded-md shadow-pop">
           {toast}
+        </div>
+      )}
+
+      {/* External file change notification */}
+      {externalChange && path && (
+        <div className="fixed bottom-6 left-6 bg-ink-800 dark:bg-ink-700 text-white text-sm px-4 py-2.5 rounded-lg shadow-pop flex items-center gap-3 z-50">
+          <span className="text-amber-300">⚠</span>
+          <span>文件已在外部修改</span>
+          <button
+            className="text-accent font-medium hover:underline"
+            onClick={() => doOpenPath(path)}
+          >
+            重新载入
+          </button>
+          <button
+            className="text-ink-400 hover:text-white ml-1"
+            onClick={() => setExternalChange(false)}
+            title="忽略"
+          >
+            ×
+          </button>
         </div>
       )}
 

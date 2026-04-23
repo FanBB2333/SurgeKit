@@ -23,3 +23,6 @@ landing/dist
 *.njsproj
 *.sln
 *.sw?
+
+# AI assistant config
+.claude/
