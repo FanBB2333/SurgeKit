@@ -2,12 +2,54 @@
 @tailwind components;
 @tailwind utilities;
 
-:root {
-  color-scheme: light;
-}
+@layer base {
+  :root {
+    color-scheme: light;
+    /* shadcn/ui CSS variable tokens mapped to ink design system */
+    --background: 246 247 249;    /* ink-50  */
+    --foreground: 22 26 36;       /* ink-900 */
+    --card: 255 255 255;
+    --card-foreground: 22 26 36;
+    --popover: 255 255 255;
+    --popover-foreground: 22 26 36;
+    --primary: 222.2 47.4% 60%;   /* accent #4f7cff → ~hsl(222,100%,64%) */
+    --primary-foreground: 210 40% 98%;
+    --secondary: 216 220 226;     /* ink-100 */
+    --secondary-foreground: 22 26 36;
+    --muted: 236 238 242;
+    --muted-foreground: 100 114 138; /* ink-500 */
+    --accent: 234 240 255;        /* accent-soft */
+    --accent-foreground: 79 124 255;
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 210 40% 98%;
+    --border: 213 218 226;        /* ink-200 */
+    --input: 213 218 226;
+    --ring: 222.2 84% 70%;
+    --radius: 0.5rem;
+  }
 
-.dark {
-  color-scheme: dark;
+  .dark {
+    color-scheme: dark;
+    --background: 12 15 22;       /* ink-950 */
+    --foreground: 246 247 249;    /* ink-50  */
+    --card: 22 26 36;             /* ink-900 */
+    --card-foreground: 246 247 249;
+    --popover: 22 26 36;
+    --popover-foreground: 246 247 249;
+    --primary: 222.2 47.4% 60%;
+    --primary-foreground: 210 40% 98%;
+    --secondary: 36 43 58;        /* ink-800 */
+    --secondary-foreground: 246 247 249;
+    --muted: 36 43 58;
+    --muted-foreground: 139 145 165;
+    --accent: 79 124 255 / 0.15;
+    --accent-foreground: 79 124 255;
+    --destructive: 0 62.8% 50.6%;
+    --destructive-foreground: 210 40% 98%;
+    --border: 36 43 58;           /* ink-800 */
+    --input: 36 43 58;
+    --ring: 222.2 84% 70%;
+  }
 }
 
 html,

@@ -1,15 +1,23 @@
-import { useEffect, useRef, useState } from "react";
 import type { ThemeMode } from "../theme";
+import { Sun, Moon, Monitor } from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
 interface Props {
   mode: ThemeMode;
   onChange: (m: ThemeMode) => void;
 }
 
-const ICONS: Record<ThemeMode, string> = {
-  light: "☀",
-  dark: "☾",
-  system: "◐",
+const ICONS: Record<ThemeMode, React.ReactNode> = {
+  light: <Sun className="h-4 w-4" />,
+  dark: <Moon className="h-4 w-4" />,
+  system: <Monitor className="h-4 w-4" />,
 };
 
 const LABELS: Record<ThemeMode, string> = {
@@ -19,50 +27,26 @@ const LABELS: Record<ThemeMode, string> = {
 };
 
 export function ThemeSwitch({ mode, onChange }: Props) {
-  const [open, setOpen] = useState(false);
-  const ref = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (!open) return;
-    const handler = (e: MouseEvent) => {
-      if (!ref.current?.contains(e.target as Node)) setOpen(false);
-    };
-    window.addEventListener("mousedown", handler);
-    return () => window.removeEventListener("mousedown", handler);
-  }, [open]);
-
   return (
-    <div className="relative" ref={ref}>
-      <button
-        className="btn-ghost h-8 w-8 rounded-md inline-flex items-center justify-center text-ink-500 hover:text-ink-900 dark:hover:text-white"
-        onClick={() => setOpen((v) => !v)}
-        title={`主题：${LABELS[mode]}`}
-      >
-        <span className="text-base leading-none">{ICONS[mode]}</span>
-      </button>
-      {open && (
-        <div className="absolute right-0 mt-1 w-36 card shadow-pop py-1 z-40">
-          {(Object.keys(LABELS) as ThemeMode[]).map((m) => (
-            <button
-              key={m}
-              className={[
-                "w-full flex items-center gap-2 px-2.5 py-1.5 text-sm text-left rounded",
-                m === mode
-                  ? "text-accent"
-                  : "text-ink-700 dark:text-ink-300 hover:bg-ink-100 dark:hover:bg-ink-800/60",
-              ].join(" ")}
-              onClick={() => {
-                onChange(m);
-                setOpen(false);
-              }}
-            >
-              <span className="w-4 text-center">{ICONS[m]}</span>
-              <span className="flex-1">{LABELS[m]}</span>
-              {m === mode && <span className="text-xs">✓</span>}
-            </button>
-          ))}
-        </div>
-      )}
-    </div>
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button variant="ghost" size="icon" title={`主题：${LABELS[mode]}`}>
+          {ICONS[mode]}
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="w-36">
+        {(Object.keys(LABELS) as ThemeMode[]).map((m) => (
+          <DropdownMenuItem
+            key={m}
+            className={cn("gap-2", m === mode && "text-accent")}
+            onClick={() => onChange(m)}
+          >
+            <span className="w-4 flex justify-center">{ICONS[m]}</span>
+            <span className="flex-1">{LABELS[m]}</span>
+            {m === mode && <span className="text-xs text-accent">✓</span>}
+          </DropdownMenuItem>
+        ))}
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }

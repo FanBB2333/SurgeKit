@@ -1,4 +1,8 @@
 import { KeyValue } from "../types";
+import { Card, CardFooter } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { X } from "lucide-react";
 
 interface Props {
   rows: KeyValue[];
@@ -16,7 +20,7 @@ export function KVTable({ rows, onChange, keyPlaceholder = "key", valuePlacehold
   const add = () => onChange([...rows, { key: "", value: "" }]);
 
   return (
-    <div className="card overflow-hidden">
+    <Card className="overflow-hidden">
       <table className="w-full text-sm">
         <thead>
           <tr className="text-ink-500 text-xs uppercase tracking-wider">
@@ -36,39 +40,43 @@ export function KVTable({ rows, onChange, keyPlaceholder = "key", valuePlacehold
           {rows.map((r, i) => (
             <tr key={i} className="border-t border-ink-100 dark:border-ink-800/60">
               <td className="px-3 py-1.5">
-                <input
-                  className="input input-mono border-transparent hover:border-ink-200 dark:hover:border-ink-700"
+                <Input
+                  mono
+                  className="border-transparent hover:border-ink-200 dark:hover:border-ink-700"
                   value={r.key}
                   placeholder={keyPlaceholder}
                   onChange={(e) => update(i, { key: e.target.value })}
                 />
               </td>
               <td className="px-3 py-1.5">
-                <input
-                  className="input input-mono border-transparent hover:border-ink-200 dark:hover:border-ink-700"
+                <Input
+                  mono
+                  className="border-transparent hover:border-ink-200 dark:hover:border-ink-700"
                   value={r.value}
                   placeholder={valuePlaceholder}
                   onChange={(e) => update(i, { value: e.target.value })}
                 />
               </td>
               <td className="px-2">
-                <button
-                  className="btn-ghost w-7 h-7 rounded-md text-ink-400 hover:text-red-500 inline-flex items-center justify-center"
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="text-ink-400 hover:text-red-500 w-7 h-7"
                   onClick={() => remove(i)}
                   title="删除"
                 >
-                  ×
-                </button>
+                  <X className="h-3.5 w-3.5" />
+                </Button>
               </td>
             </tr>
           ))}
         </tbody>
       </table>
-      <div className="border-t border-ink-100 dark:border-ink-800/60 px-3 py-2">
-        <button className="btn btn-ghost text-ink-500" onClick={add}>
+      <CardFooter>
+        <Button variant="ghost" size="sm" className="text-ink-500" onClick={add}>
           + 添加字段
-        </button>
-      </div>
-    </div>
+        </Button>
+      </CardFooter>
+    </Card>
   );
 }

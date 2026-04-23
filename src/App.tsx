@@ -18,6 +18,17 @@ import { ThemeSwitch } from "./components/ThemeSwitch";
 import { RuleSetsPanel, type RuleSetBinding } from "./components/RuleSetsPanel";
 import { validate } from "./validate";
 import { useTheme } from "./theme";
+import { TooltipProvider } from "@/components/ui/tooltip";
+import { Button } from "@/components/ui/button";
+import { Separator } from "@/components/ui/separator";
+import { Card } from "@/components/ui/card";
+import {
+  Tooltip,
+  TooltipTrigger,
+  TooltipContent,
+} from "@/components/ui/tooltip";
+import { Undo2, Redo2, Eye, EyeOff, Zap } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 type TabId =
   | "general"
@@ -270,116 +281,124 @@ export default function App() {
   const fileBaseName = path ? basename(path) : "未命名配置";
 
   return (
+    <TooltipProvider delayDuration={600}>
     <div className="h-full flex flex-col text-ink-900 dark:text-ink-100">
       {/* Top bar */}
-      <header className="h-12 flex items-center gap-2 px-4 border-b border-ink-200 dark:border-ink-800 bg-white/80 dark:bg-ink-900/60 backdrop-blur">
+      <header className="h-12 flex items-center gap-1.5 px-4 border-b border-ink-200 dark:border-ink-800 bg-white/80 dark:bg-ink-900/60 backdrop-blur">
         <div className="flex items-center gap-2 select-none">
           <div className="w-6 h-6 rounded-md bg-gradient-to-br from-accent to-accent-hover flex items-center justify-center text-white text-xs font-bold">
             S
           </div>
           <div className="font-semibold tracking-tight">SurgeKit</div>
         </div>
-        <div className="w-px h-5 bg-ink-200 dark:bg-ink-800 mx-2" />
-        <div className="text-sm text-ink-500 truncate max-w-[360px]">
+        <div className="w-px h-5 bg-ink-200 dark:bg-ink-800 mx-1.5" />
+        <div className="text-sm text-ink-500 truncate max-w-[300px]">
           {fileBaseName}
           {dirty && <span className="text-accent"> •</span>}
         </div>
         <div className="flex-1" />
 
-        <div className="flex items-center">
-          <button
-            className="btn-ghost h-8 w-8 rounded-md inline-flex items-center justify-center text-ink-500 hover:text-ink-900 dark:hover:text-white disabled:opacity-30 disabled:hover:text-ink-500"
-            onClick={history.undo}
-            disabled={!history.canUndo}
-            title="撤销 (⌘Z)"
-          >
-            ↶
-          </button>
-          <button
-            className="btn-ghost h-8 w-8 rounded-md inline-flex items-center justify-center text-ink-500 hover:text-ink-900 dark:hover:text-white disabled:opacity-30 disabled:hover:text-ink-500"
-            onClick={history.redo}
-            disabled={!history.canRedo}
-            title="重做 (⌘⇧Z)"
-          >
-            ↷
-          </button>
+        {/* Undo / Redo */}
+        <div className="flex items-center gap-0.5">
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button variant="ghost" size="icon" className="h-8 w-8 text-ink-500" onClick={history.undo} disabled={!history.canUndo}>
+                <Undo2 className="h-4 w-4" />
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>撤销 (⌘Z)</TooltipContent>
+          </Tooltip>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button variant="ghost" size="icon" className="h-8 w-8 text-ink-500" onClick={history.redo} disabled={!history.canRedo}>
+                <Redo2 className="h-4 w-4" />
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>重做 (⌘⇧Z)</TooltipContent>
+          </Tooltip>
         </div>
 
         {(errorCount > 0 || warnCount > 0) && (
-          <button
-            className="btn btn-ghost text-xs gap-1.5"
-            onClick={() => {
-              const first = issues.find((i) => i.scope === "rule" && i.index !== undefined);
-              if (first) jumpToRule(first.index!);
-            }}
-            title="查看配置问题"
-          >
-            {errorCount > 0 && (
-              <span className="inline-flex items-center gap-1 text-red-500">
-                <span className="w-1.5 h-1.5 rounded-full bg-red-500" />
-                {errorCount}
-              </span>
-            )}
-            {warnCount > 0 && (
-              <span className="inline-flex items-center gap-1 text-amber-500">
-                <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
-                {warnCount}
-              </span>
-            )}
-          </button>
+          <>
+            <Separator orientation="vertical" className="h-5 mx-1" />
+            <Button
+              variant="ghost"
+              size="sm"
+              className="gap-1.5 text-xs"
+              onClick={() => {
+                const first = issues.find((i) => i.scope === "rule" && i.index !== undefined);
+                if (first) jumpToRule(first.index!);
+              }}
+              title="查看配置问题"
+            >
+              {errorCount > 0 && (
+                <span className="inline-flex items-center gap-1 text-red-500">
+                  <span className="w-1.5 h-1.5 rounded-full bg-red-500" />
+                  {errorCount}
+                </span>
+              )}
+              {warnCount > 0 && (
+                <span className="inline-flex items-center gap-1 text-amber-500">
+                  <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
+                  {warnCount}
+                </span>
+              )}
+            </Button>
+          </>
         )}
 
-        <div className="w-px h-5 bg-ink-200 dark:bg-ink-800 mx-1" />
+        <Separator orientation="vertical" className="h-5 mx-1" />
 
-        <button className="btn" onClick={onLoadSample} title="载入示例">
-          示例
-        </button>
-        <div className="flex items-stretch">
-          <button className="btn rounded-r-none" onClick={onOpen} title="打开 (⌘O)">
-            打开
-          </button>
-          <div className="border-l-0 border border-ink-200 dark:border-ink-700 rounded-r-md bg-white dark:bg-ink-800 flex items-center">
-            <RecentMenu
-              recent={recent}
-              onPick={onPickRecent}
-              onRemove={onRemoveRecent}
-            />
+        {/* File actions */}
+        <div className="flex items-center gap-1.5">
+          <Button variant="outline" size="sm" onClick={onLoadSample}>示例</Button>
+          <div className="flex items-stretch">
+            <Button variant="outline" size="sm" className="rounded-r-none border-r-0" onClick={onOpen}>打开</Button>
+            <div className="border border-ink-200 dark:border-ink-700 rounded-r-md bg-white dark:bg-ink-800 flex items-center px-0.5">
+              <RecentMenu recent={recent} onPick={onPickRecent} onRemove={onRemoveRecent} />
+            </div>
           </div>
+          <Button variant="outline" size="sm" onClick={() => onSave(false)}>保存</Button>
+          <Button variant="primary" size="sm" onClick={() => onSave(true)}>另存为</Button>
         </div>
-        <button className="btn" onClick={() => onSave(false)} title="保存 (⌘S)">
-          保存
-        </button>
-        <button className="btn btn-primary" onClick={() => onSave(true)} title="另存为 (⌘⇧S)">
-          另存为
-        </button>
-        <button
-          className={[
-            "btn btn-ghost text-xs",
-            autoSave ? "text-accent" : "text-ink-500",
-          ].join(" ")}
-          onClick={() => {
-            const next = !autoSave;
-            setAutoSave(next);
-            localStorage.setItem("surgekit.autoSave", next ? "true" : "false");
-          }}
-          title={autoSave ? "已启用自动保存（点击关闭）" : "点击启用自动保存"}
-        >
-          {autoSave ? "⚡ 自动保存" : "自动保存"}
-        </button>
-        <button
-          className="btn btn-ghost text-ink-500"
-          onClick={() => setShowPreview((v) => !v)}
-          title="切换预览面板"
-        >
-          {showPreview ? "隐藏预览" : "显示预览"}
-        </button>
-        <ThemeSwitch mode={theme.mode} onChange={theme.setMode} />
+
+        <Separator orientation="vertical" className="h-5 mx-1" />
+
+        {/* View / auto-save */}
+        <div className="flex items-center gap-0.5">
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button
+                variant="ghost"
+                size="icon"
+                className={cn("h-8 w-8", autoSave ? "text-accent" : "text-ink-500")}
+                onClick={() => {
+                  const next = !autoSave;
+                  setAutoSave(next);
+                  localStorage.setItem("surgekit.autoSave", next ? "true" : "false");
+                }}
+              >
+                <Zap className="h-4 w-4" />
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>{autoSave ? "自动保存已开启（点击关闭）" : "点击启用自动保存"}</TooltipContent>
+          </Tooltip>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button variant="ghost" size="icon" className="h-8 w-8 text-ink-500" onClick={() => setShowPreview((v) => !v)}>
+                {showPreview ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>{showPreview ? "隐藏预览" : "显示预览"}</TooltipContent>
+          </Tooltip>
+          <ThemeSwitch mode={theme.mode} onChange={theme.setMode} />
+        </div>
       </header>
 
       {/* Body */}
       <div className="flex-1 flex min-h-0">
         {/* Sidebar */}
-        <nav className="w-48 flex-none border-r border-ink-200 dark:border-ink-800 py-3 px-2 bg-ink-50/60 dark:bg-ink-950/40">
+        <nav className="w-44 flex-none border-r border-ink-200 dark:border-ink-800 py-3 px-2 bg-ink-50/60 dark:bg-ink-950/40">
           <ul className="space-y-0.5">
             {TABS.map((t) => {
               const count = t.hint?.(config);
@@ -387,12 +406,12 @@ export default function App() {
               return (
                 <li key={t.id}>
                   <button
-                    className={[
+                    className={cn(
                       "w-full flex items-center gap-2 px-2.5 h-8 rounded-md text-sm transition",
                       active
                         ? "bg-accent text-white shadow-card"
                         : "text-ink-700 dark:text-ink-300 hover:bg-ink-100 dark:hover:bg-ink-800/60",
-                    ].join(" ")}
+                    )}
                     onClick={() => {
                       setTab(t.id);
                       if (t.id !== "rule") setHighlight(null);
@@ -400,12 +419,7 @@ export default function App() {
                   >
                     <span className="flex-1 text-left">{t.label}</span>
                     {count !== undefined && count !== "" && (
-                      <span
-                        className={[
-                          "text-[11px] font-mono",
-                          active ? "text-white/80" : "text-ink-400",
-                        ].join(" ")}
-                      >
+                      <span className={cn("text-[11px] font-mono", active ? "text-white/80" : "text-ink-400")}>
                         {count}
                       </span>
                     )}
@@ -500,17 +514,17 @@ export default function App() {
                 <h2 className="text-base font-semibold">其它 Section</h2>
                 <p className="text-sm text-ink-500">未解析的 section 将原样保留</p>
                 {config.other_sections.length === 0 && (
-                  <div className="card py-10 text-center text-ink-400 text-sm">无</div>
+                  <Card className="py-10 text-center text-ink-400 text-sm">无</Card>
                 )}
                 {config.other_sections.map(([name, body], i) => (
-                  <div key={i} className="card">
+                  <Card key={i}>
                     <div className="flex items-center px-3 py-2 border-b border-ink-100 dark:border-ink-800/60">
                       <div className="font-mono text-sm">[{name}]</div>
                     </div>
                     <pre className="px-3 py-2 font-mono text-[12.5px] whitespace-pre overflow-auto max-h-[280px]">
                       {body}
                     </pre>
-                  </div>
+                  </Card>
                 ))}
               </>
             )}
@@ -566,5 +580,6 @@ export default function App() {
         onCancel={() => setPending(null)}
       />
     </div>
+    </TooltipProvider>
   );
 }

@@ -1,6 +1,18 @@
 import { useMemo, useState } from "react";
 import { RULE_TYPES, RuleItem } from "../types";
 import { BulkImportDialog } from "./BulkImportDialog";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { ArrowUp, ArrowDown, X } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 interface Props {
   rules: RuleItem[];
@@ -51,19 +63,20 @@ export function RulesEditor({ rules, policies, onChange, highlightIndex }: Props
   return (
     <div className="space-y-3">
       <div className="flex items-center gap-2">
-        <input
-          className="input input-mono max-w-[280px]"
+        <Input
+          mono
+          className="max-w-[280px]"
           placeholder="搜索规则…"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
         />
         <span className="text-xs text-ink-500">{rules.length} 条</span>
         <div className="flex-1" />
-        <button className="btn" onClick={() => setBulkOpen(true)}>批量导入</button>
-        <button className="btn" onClick={add}>+ 添加规则</button>
+        <Button variant="outline" size="sm" onClick={() => setBulkOpen(true)}>批量导入</Button>
+        <Button variant="primary" size="sm" onClick={add}>+ 添加规则</Button>
       </div>
 
-      <div className="card overflow-hidden">
+      <Card className="overflow-hidden">
         <div className="grid grid-cols-[40px_160px_1fr_160px_120px_60px] text-xs uppercase tracking-wider text-ink-500 px-3 py-2 border-b border-ink-100 dark:border-ink-800/60">
           <div>#</div>
           <div>Type</div>
@@ -83,37 +96,41 @@ export function RulesEditor({ rules, policies, onChange, highlightIndex }: Props
           return (
             <div
               key={i}
-              className={[
+              className={cn(
                 "grid grid-cols-[40px_160px_1fr_160px_120px_60px] px-3 py-1.5 items-center gap-1",
                 "border-t border-ink-100 dark:border-ink-800/60",
-                isHit ? "bg-accent-soft dark:bg-accent/10" : "",
-              ].join(" ")}
+                isHit && "bg-accent-soft dark:bg-accent/10",
+              )}
             >
               <div className="font-mono text-xs text-ink-400">{i + 1}</div>
-              <select
-                className="input input-mono pr-1"
-                value={r.type}
-                onChange={(e) => update(i, { type: e.target.value })}
-              >
-                {RULE_TYPES.map((t) => (
-                  <option key={t} value={t}>{t}</option>
-                ))}
-              </select>
-              <input
-                className="input input-mono"
+              <Select value={r.type} onValueChange={(v) => update(i, { type: v })}>
+                <SelectTrigger className="h-7 text-[13px] font-mono">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {RULE_TYPES.map((t) => (
+                    <SelectItem key={t} value={t}>{t}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <Input
+                mono
+                className="h-7"
                 value={r.value}
                 disabled={isFinal}
                 placeholder={isFinal ? "—" : "example.com / 10.0.0.0/8 / CN"}
                 onChange={(e) => update(i, { value: e.target.value })}
               />
-              <input
-                className="input input-mono"
+              <Input
+                mono
+                className="h-7"
                 list="policy-list"
                 value={r.policy}
                 onChange={(e) => update(i, { policy: e.target.value })}
               />
-              <input
-                className="input input-mono"
+              <Input
+                mono
+                className="h-7"
                 value={r.options.join(",")}
                 placeholder="no-resolve"
                 onChange={(e) =>
@@ -126,14 +143,20 @@ export function RulesEditor({ rules, policies, onChange, highlightIndex }: Props
                 }
               />
               <div className="flex items-center justify-end gap-0.5">
-                <button className="btn-ghost w-6 h-6 rounded text-ink-400 hover:text-ink-700 dark:hover:text-ink-100 text-xs" onClick={() => move(i, -1)} title="上移">↑</button>
-                <button className="btn-ghost w-6 h-6 rounded text-ink-400 hover:text-ink-700 dark:hover:text-ink-100 text-xs" onClick={() => move(i, 1)} title="下移">↓</button>
-                <button className="btn-ghost w-6 h-6 rounded text-ink-400 hover:text-red-500" onClick={() => remove(i)} title="删除">×</button>
+                <Button variant="ghost" size="icon" className="w-6 h-6 text-ink-400 hover:text-ink-700 dark:hover:text-ink-100" onClick={() => move(i, -1)} title="上移">
+                  <ArrowUp className="h-3 w-3" />
+                </Button>
+                <Button variant="ghost" size="icon" className="w-6 h-6 text-ink-400 hover:text-ink-700 dark:hover:text-ink-100" onClick={() => move(i, 1)} title="下移">
+                  <ArrowDown className="h-3 w-3" />
+                </Button>
+                <Button variant="ghost" size="icon" className="w-6 h-6 text-ink-400 hover:text-red-500" onClick={() => remove(i)} title="删除">
+                  <X className="h-3 w-3" />
+                </Button>
               </div>
             </div>
           );
         })}
-      </div>
+      </Card>
 
       <datalist id="policy-list">
         {policies.map((p) => (

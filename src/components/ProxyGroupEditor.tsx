@@ -6,6 +6,19 @@ import {
   parseGroupRaw,
   serializeGroup,
 } from "../proxy";
+import { Card } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { X, ArrowLeft, ArrowRight, Code2, AlignLeft } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 interface Props {
   items: ProxyGroupItem[];
@@ -35,7 +48,7 @@ export function ProxyGroupEditor({ items, availablePolicies, onChange }: Props) 
   return (
     <div className="space-y-2">
       {items.length === 0 && (
-        <div className="card py-10 text-center text-ink-400 text-sm">暂无策略组</div>
+        <Card className="py-10 text-center text-ink-400 text-sm">暂无策略组</Card>
       )}
       {items.map((it, i) => {
         const g = parseGroupRaw(it.raw);
@@ -79,48 +92,56 @@ export function ProxyGroupEditor({ items, availablePolicies, onChange }: Props) 
         );
 
         return (
-          <div key={i} className="card p-3 space-y-2.5">
+          <Card key={i} className="p-3 space-y-2.5">
             <div className="flex items-center gap-2">
-              <input
-                className="input input-mono w-[220px] flex-none"
+              <Input
+                mono
+                className="w-[220px] flex-none"
                 value={it.name}
                 placeholder="策略组名"
                 onChange={(e) => update(i, { name: e.target.value })}
               />
               <span className="text-ink-400">=</span>
               {!showRaw ? (
-                <select
-                  className="input input-mono w-[140px] flex-none"
-                  value={g.type}
-                  onChange={(e) => writeStruct({ type: e.target.value })}
-                >
-                  {GROUP_TYPES.map((t) => (
-                    <option key={t} value={t}>{t}</option>
-                  ))}
-                  {!GROUP_TYPES.includes(g.type as any) && (
-                    <option value={g.type}>{g.type}</option>
-                  )}
-                </select>
+                <Select value={g.type} onValueChange={(v) => writeStruct({ type: v })}>
+                  <SelectTrigger className="w-[140px] flex-none">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {GROUP_TYPES.map((t) => (
+                      <SelectItem key={t} value={t}>{t}</SelectItem>
+                    ))}
+                    {!GROUP_TYPES.includes(g.type as never) && (
+                      <SelectItem value={g.type}>{g.type}</SelectItem>
+                    )}
+                  </SelectContent>
+                </Select>
               ) : (
-                <input
-                  className="input input-mono flex-1"
+                <Input
+                  mono
+                  className="flex-1"
                   value={it.raw}
                   onChange={(e) => update(i, { raw: e.target.value })}
                 />
               )}
               <div className="flex-1" />
-              <button
-                className="btn-ghost h-8 px-2 text-xs text-ink-500 hover:text-accent flex-none"
+              <Button
+                variant="ghost"
+                size="sm"
+                className="text-xs text-ink-500 hover:text-accent flex-none"
                 onClick={() => toggleRaw(i)}
               >
+                {showRaw ? <AlignLeft className="h-3.5 w-3.5" /> : <Code2 className="h-3.5 w-3.5" />}
                 {showRaw ? "结构化" : "原文"}
-              </button>
-              <button
-                className="btn-ghost w-7 h-8 rounded-md text-ink-400 hover:text-red-500 flex-none"
+              </Button>
+              <Button
+                variant="ghost"
+                size="icon"
+                className="w-7 h-8 text-ink-400 hover:text-red-500 flex-none"
                 onClick={() => remove(i)}
               >
-                ×
-              </button>
+                <X className="h-3.5 w-3.5" />
+              </Button>
             </div>
 
             {!showRaw && (
@@ -131,40 +152,41 @@ export function ProxyGroupEditor({ items, availablePolicies, onChange }: Props) 
                     {g.members.map((m, mi) => (
                       <span
                         key={mi}
-                        className={[
+                        className={cn(
                           "inline-flex items-center gap-0.5 h-7 pl-2 pr-0.5 rounded-md text-sm font-mono",
                           unresolved.has(m)
                             ? "bg-amber-50 text-amber-700 border border-amber-200 dark:bg-amber-400/10 dark:text-amber-300 dark:border-amber-400/30"
-                            : "bg-ink-100 text-ink-800 dark:bg-ink-800 dark:text-ink-100",
-                        ].join(" ")}
+                            : "bg-ink-100 text-ink-800 dark:bg-ink-800 dark:text-ink-100"
+                        )}
                         title={unresolved.has(m) ? "未解析：在 Proxy 或 Proxy Group 中未定义" : undefined}
                       >
                         {m}
                         <button
-                          className="w-5 h-5 rounded hover:bg-ink-200 dark:hover:bg-ink-700 text-ink-400 hover:text-ink-700 dark:hover:text-white text-xs"
+                          className="w-5 h-5 rounded hover:bg-ink-200 dark:hover:bg-ink-700 text-ink-400 hover:text-ink-700 dark:hover:text-white flex items-center justify-center"
                           onClick={() => moveMember(mi, -1)}
                           title="前移"
                         >
-                          ←
+                          <ArrowLeft className="h-3 w-3" />
                         </button>
                         <button
-                          className="w-5 h-5 rounded hover:bg-ink-200 dark:hover:bg-ink-700 text-ink-400 hover:text-ink-700 dark:hover:text-white text-xs"
+                          className="w-5 h-5 rounded hover:bg-ink-200 dark:hover:bg-ink-700 text-ink-400 hover:text-ink-700 dark:hover:text-white flex items-center justify-center"
                           onClick={() => moveMember(mi, 1)}
                           title="后移"
                         >
-                          →
+                          <ArrowRight className="h-3 w-3" />
                         </button>
                         <button
-                          className="w-5 h-5 rounded hover:bg-red-100 dark:hover:bg-red-500/20 text-ink-400 hover:text-red-600"
+                          className="w-5 h-5 rounded hover:bg-red-100 dark:hover:bg-red-500/20 text-ink-400 hover:text-red-600 flex items-center justify-center"
                           onClick={() => removeMember(mi)}
                           title="移除"
                         >
-                          ×
+                          <X className="h-3 w-3" />
                         </button>
                       </span>
                     ))}
-                    <input
-                      className="input input-mono w-[200px] h-7"
+                    <Input
+                      mono
+                      className="w-[200px] h-7"
                       list={`policy-list-${i}`}
                       placeholder="+ 添加成员"
                       value={newMember[i] ?? ""}
@@ -196,7 +218,7 @@ export function ProxyGroupEditor({ items, availablePolicies, onChange }: Props) 
                         {hintParams.map((h) => (
                           <button
                             key={h}
-                            className="chip hover:bg-accent-soft hover:text-accent cursor-pointer"
+                            className="inline-flex items-center rounded px-1.5 h-5 text-[11px] font-medium font-mono bg-ink-100 text-ink-700 dark:bg-ink-800 dark:text-ink-200 hover:bg-accent-soft hover:text-accent cursor-pointer"
                             onClick={() => addParam(h)}
                           >
                             + {h}
@@ -209,41 +231,45 @@ export function ProxyGroupEditor({ items, availablePolicies, onChange }: Props) 
                     <div className="space-y-1.5">
                       {g.params.map((kv, pi) => (
                         <div key={pi} className="flex items-center gap-1.5">
-                          <input
-                            className="input input-mono w-[160px]"
+                          <Input
+                            mono
+                            className="w-[160px]"
                             value={kv.key}
                             placeholder="url"
                             onChange={(e) => updateParam(pi, { key: e.target.value })}
                           />
                           <span className="text-ink-400">=</span>
-                          <input
-                            className="input input-mono flex-1"
+                          <Input
+                            mono
+                            className="flex-1"
                             value={kv.value}
                             placeholder="http://www.gstatic.com/generate_204"
                             onChange={(e) => updateParam(pi, { value: e.target.value })}
                           />
-                          <button
-                            className="btn-ghost w-6 h-6 rounded text-ink-400 hover:text-red-500"
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            className="w-6 h-6 text-ink-400 hover:text-red-500"
                             onClick={() => removeParam(pi)}
                           >
-                            ×
-                          </button>
+                            <X className="h-3.5 w-3.5" />
+                          </Button>
                         </div>
                       ))}
                     </div>
                   )}
-                  <button className="btn btn-ghost text-xs text-ink-500 mt-1" onClick={() => addParam()}>
+                  <Button variant="ghost" size="sm" className="text-xs text-ink-500 mt-1" onClick={() => addParam()}>
                     + 自定义参数
-                  </button>
+                  </Button>
                 </div>
               </div>
             )}
-          </div>
+          </Card>
         );
       })}
-      <button className="btn btn-ghost text-ink-500" onClick={add}>
+      <Button variant="ghost" className="text-ink-500" onClick={add}>
         + 添加策略组
-      </button>
+      </Button>
     </div>
   );
 }

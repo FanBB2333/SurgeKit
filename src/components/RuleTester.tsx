@@ -1,6 +1,10 @@
 import { useState } from "react";
 import { testRules } from "../api";
 import { MatchResult, RuleItem } from "../types";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 
 interface Props {
   rules: RuleItem[];
@@ -42,76 +46,83 @@ export function RuleTester({ rules, ruleSets, onJumpTo }: Props) {
 
   return (
     <div className="space-y-4">
-      <div className="card p-4 space-y-3">
-        <div className="flex items-center">
-          <div className="section-title">规则测试</div>
+      <Card>
+        <CardHeader>
+          <CardTitle>规则测试</CardTitle>
           <div className="flex-1" />
-          <button
-            className="text-xs text-ink-500 hover:text-accent"
+          <Button
+            variant="ghost"
+            size="sm"
             onClick={() => setShowHint((v) => !v)}
           >
             {showHint ? "隐藏语法" : "查看语法"}
-          </button>
-        </div>
-        <div className="flex gap-2">
-          <input
-            className="input input-mono flex-1"
-            placeholder="域名、URL、IPv4/IPv6，或附加 port: protocol: process: ua: geoip:"
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter") run();
-            }}
-          />
-          <button className="btn btn-primary" onClick={() => run()}>测试</button>
-        </div>
-
-        {showHint && (
-          <div className="border-t border-ink-100 dark:border-ink-800/60 pt-3 space-y-1.5 text-xs">
-            <div className="text-ink-500">支持组合 token，如 <span className="font-mono text-ink-700 dark:text-ink-200">https://x.com port:443 process:curl</span></div>
-            <ul className="grid grid-cols-2 gap-x-3 gap-y-1 mt-1">
-              {TOKEN_HINTS.map((h) => (
-                <li key={h.token} className="flex gap-2">
-                  <span className="chip">{h.token}</span>
-                  <span className="text-ink-500">{h.desc}</span>
-                </li>
-              ))}
-            </ul>
-            <div className="text-ink-400 pt-1">注：RULE-SET 规则无法本地评估，会被跳过。</div>
-          </div>
-        )}
-
-        <div className="flex flex-wrap gap-1.5">
-          {PRESETS.map((p) => (
-            <button
-              key={p}
-              className="chip hover:bg-ink-200 dark:hover:bg-ink-700 cursor-pointer"
-              onClick={() => {
-                setInput(p);
-                run(p);
+          </Button>
+        </CardHeader>
+        <CardContent className="space-y-3">
+          <div className="flex gap-2">
+            <Input
+              mono
+              className="flex-1"
+              placeholder="域名、URL、IPv4/IPv6，或附加 port: protocol: process: ua: geoip:"
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") run();
               }}
-            >
-              {p}
-            </button>
-          ))}
-        </div>
-      </div>
+            />
+            <Button variant="primary" onClick={() => run()}>测试</Button>
+          </div>
+
+          {showHint && (
+            <div className="border-t border-ink-100 dark:border-ink-800/60 pt-3 space-y-1.5 text-xs">
+              <div className="text-ink-500">支持组合 token，如 <span className="font-mono text-ink-700 dark:text-ink-200">https://x.com port:443 process:curl</span></div>
+              <ul className="grid grid-cols-2 gap-x-3 gap-y-1 mt-1">
+                {TOKEN_HINTS.map((h) => (
+                  <li key={h.token} className="flex gap-2">
+                    <Badge variant="default" className="font-mono">{h.token}</Badge>
+                    <span className="text-ink-500">{h.desc}</span>
+                  </li>
+                ))}
+              </ul>
+              <div className="text-ink-400 pt-1">注：RULE-SET 规则无法本地评估，会被跳过。</div>
+            </div>
+          )}
+
+          <div className="flex flex-wrap gap-1.5">
+            {PRESETS.map((p) => (
+              <button
+                key={p}
+                className="inline-flex items-center rounded px-1.5 h-5 text-[11px] font-medium font-mono bg-ink-100 text-ink-700 dark:bg-ink-800 dark:text-ink-200 hover:bg-ink-200 dark:hover:bg-ink-700 cursor-pointer"
+                onClick={() => {
+                  setInput(p);
+                  run(p);
+                }}
+              >
+                {p}
+              </button>
+            ))}
+          </div>
+        </CardContent>
+      </Card>
 
       {result && (
-        <div className={["card p-4", result.matched ? "border-accent/40" : "border-amber-400/60"].join(" ")}>
-          {result.matched && result.rule ? (
+        <Card className={result.matched ? "border-accent/40" : "border-amber-400/60"}>
+          <CardContent className="pt-3">
+            {result.matched && result.rule ? (
             <div className="space-y-2">
               <div className="flex items-center gap-2">
-                <span className="chip chip-accent">MATCH</span>
+                <Badge variant="accent">MATCH</Badge>
                 <span className="text-xs text-ink-500">#{(result.index ?? 0) + 1}</span>
                 <div className="flex-1" />
                 {result.index !== null && (
-                  <button
-                    className="btn btn-ghost text-accent"
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="text-accent"
                     onClick={() => onJumpTo(result.index as number)}
                   >
                     在规则中定位 →
-                  </button>
+                  </Button>
                 )}
               </div>
               <div className="font-mono text-sm">
@@ -136,19 +147,20 @@ export function RuleTester({ rules, ruleSets, onJumpTo }: Props) {
           ) : (
             <div className="space-y-1">
               <div className="flex items-center gap-2">
-                <span className="chip bg-amber-100 text-amber-700">NO MATCH</span>
+                <Badge variant="warning">NO MATCH</Badge>
               </div>
               <div className="text-sm text-ink-500">{result.reason}</div>
             </div>
           )}
-        </div>
+          </CardContent>
+        </Card>
       )}
 
       {history.length > 1 && (
-        <div className="card overflow-hidden">
-          <div className="section-title px-3 py-2 border-b border-ink-100 dark:border-ink-800/60">
-            最近测试
-          </div>
+        <Card className="overflow-hidden">
+          <CardHeader>
+            <CardTitle>最近测试</CardTitle>
+          </CardHeader>
           <ul className="text-sm">
             {history.slice(1).map((h, idx) => (
               <li
@@ -166,7 +178,7 @@ export function RuleTester({ rules, ruleSets, onJumpTo }: Props) {
               </li>
             ))}
           </ul>
-        </div>
+        </Card>
       )}
     </div>
   );

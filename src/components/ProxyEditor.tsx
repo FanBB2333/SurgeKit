@@ -5,6 +5,17 @@ import {
   PROXY_TYPES,
   serializeProxy,
 } from "../proxy";
+import { Card } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { X, Code2, AlignLeft } from "lucide-react";
 
 interface Props {
   items: ProxyItem[];
@@ -35,7 +46,7 @@ export function ProxyEditor({ items, onChange }: Props) {
   return (
     <div className="space-y-2">
       {items.length === 0 && (
-        <div className="card py-10 text-center text-ink-400 text-sm">暂无节点</div>
+        <Card className="py-10 text-center text-ink-400 text-sm">暂无节点</Card>
       )}
       {items.map((it, i) => {
         const p = parseProxyRaw(it.raw);
@@ -57,10 +68,11 @@ export function ProxyEditor({ items, onChange }: Props) {
           writeStruct({ params: [...p.params, { key: "", value: "" }] });
 
         return (
-          <div key={i} className="card p-3 space-y-2.5">
+          <Card key={i} className="p-3 space-y-2.5">
             <div className="flex items-center gap-2">
-              <input
-                className="input input-mono w-[220px] flex-none"
+              <Input
+                mono
+                className="w-[220px] flex-none"
                 value={it.name}
                 placeholder="节点名"
                 onChange={(e) => update(i, { name: e.target.value })}
@@ -68,28 +80,31 @@ export function ProxyEditor({ items, onChange }: Props) {
               <span className="text-ink-400">=</span>
               {!showRaw ? (
                 <>
-                  <select
-                    className="input input-mono w-[140px] flex-none"
-                    value={p.type}
-                    onChange={(e) => writeStruct({ type: e.target.value })}
-                  >
-                    {PROXY_TYPES.map((t) => (
-                      <option key={t} value={t}>{t}</option>
-                    ))}
-                    {!PROXY_TYPES.includes(p.type as any) && (
-                      <option value={p.type}>{p.type}</option>
-                    )}
-                  </select>
+                  <Select value={p.type} onValueChange={(v) => writeStruct({ type: v })}>
+                    <SelectTrigger className="w-[140px] flex-none">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {PROXY_TYPES.map((t) => (
+                        <SelectItem key={t} value={t}>{t}</SelectItem>
+                      ))}
+                      {!PROXY_TYPES.includes(p.type as never) && (
+                        <SelectItem value={p.type}>{p.type}</SelectItem>
+                      )}
+                    </SelectContent>
+                  </Select>
                   {!standalone && (
                     <>
-                      <input
-                        className="input input-mono flex-1 min-w-0"
+                      <Input
+                        mono
+                        className="flex-1 min-w-0"
                         value={p.host}
                         placeholder="example.com"
                         onChange={(e) => writeStruct({ host: e.target.value })}
                       />
-                      <input
-                        className="input input-mono w-[80px] flex-none"
+                      <Input
+                        mono
+                        className="w-[80px] flex-none"
                         value={p.port}
                         placeholder="443"
                         onChange={(e) => writeStruct({ port: e.target.value })}
@@ -99,64 +114,74 @@ export function ProxyEditor({ items, onChange }: Props) {
                   {standalone && <div className="flex-1 text-ink-400 text-sm">无需 host/port</div>}
                 </>
               ) : (
-                <input
-                  className="input input-mono flex-1"
+                <Input
+                  mono
+                  className="flex-1"
                   value={it.raw}
                   onChange={(e) => update(i, { raw: e.target.value })}
                 />
               )}
-              <button
-                className="btn-ghost h-8 px-2 text-xs text-ink-500 hover:text-accent flex-none"
+              <Button
+                variant="ghost"
+                size="sm"
+                className="text-xs text-ink-500 hover:text-accent flex-none"
                 onClick={() => toggleRaw(i)}
                 title="切换原文编辑"
               >
+                {showRaw ? <AlignLeft className="h-3.5 w-3.5" /> : <Code2 className="h-3.5 w-3.5" />}
                 {showRaw ? "结构化" : "原文"}
-              </button>
-              <button
-                className="btn-ghost w-7 h-8 rounded-md text-ink-400 hover:text-red-500 flex-none"
+              </Button>
+              <Button
+                variant="ghost"
+                size="icon"
+                className="text-ink-400 hover:text-red-500 w-7 h-8 flex-none"
                 onClick={() => remove(i)}
                 title="删除"
               >
-                ×
-              </button>
+                <X className="h-3.5 w-3.5" />
+              </Button>
             </div>
 
             {!showRaw && !standalone && (
               <div className="pl-[232px] space-y-1.5">
                 {p.params.map((kv, pi) => (
                   <div key={pi} className="flex items-center gap-1.5">
-                    <input
-                      className="input input-mono w-[160px]"
+                    <Input
+                      mono
+                      className="w-[160px]"
                       value={kv.key}
                       placeholder="encrypt-method"
                       onChange={(e) => updateParam(pi, { key: e.target.value })}
                     />
                     <span className="text-ink-400">=</span>
-                    <input
-                      className="input input-mono flex-1"
+                    <Input
+                      mono
+                      className="flex-1"
                       value={kv.value}
                       placeholder="aes-256-gcm"
                       onChange={(e) => updateParam(pi, { value: e.target.value })}
                     />
-                    <button
-                      className="btn-ghost w-6 h-6 rounded text-ink-400 hover:text-red-500"
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="w-6 h-6 text-ink-400 hover:text-red-500"
                       onClick={() => removeParam(pi)}
                     >
-                      ×
-                    </button>
+                      <X className="h-3.5 w-3.5" />
+                    </Button>
                   </div>
                 ))}
-                <button className="btn btn-ghost text-xs text-ink-500" onClick={addParam}>
+                <Button variant="ghost" size="sm" className="text-xs text-ink-500" onClick={addParam}>
                   + 参数
-                </button>
+                </Button>
               </div>
             )}
-          </div>
+          </Card>
         );
       })}
-      <button className="btn btn-ghost text-ink-500" onClick={add}>
+      <Button variant="ghost" className="text-ink-500" onClick={add}>
         + 添加节点
-      </button>
+      </Button>
     </div>
   );
 }

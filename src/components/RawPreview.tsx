@@ -1,6 +1,10 @@
 import { useEffect, useState } from "react";
 import { serializeConf } from "../api";
 import { SurgeConfig } from "../types";
+import { Card, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { Copy, Check } from "lucide-react";
 
 export function RawPreview({ config }: { config: SurgeConfig }) {
   const [text, setText] = useState("");
@@ -17,24 +21,28 @@ export function RawPreview({ config }: { config: SurgeConfig }) {
   }, [config]);
 
   return (
-    <div className="card h-full flex flex-col overflow-hidden">
-      <div className="flex items-center gap-2 px-3 py-2 border-b border-ink-100 dark:border-ink-800/60">
-        <div className="section-title">预览</div>
+    <Card className="h-full flex flex-col overflow-hidden">
+      <CardHeader>
+        <CardTitle>预览</CardTitle>
         <div className="flex-1" />
-        <button
-          className="btn btn-ghost text-xs"
+        <Button
+          variant="ghost"
+          size="sm"
           onClick={() => {
             navigator.clipboard.writeText(text);
             setCopied(true);
             setTimeout(() => setCopied(false), 1500);
           }}
         >
+          {copied ? <Check className="h-3.5 w-3.5 text-green-500" /> : <Copy className="h-3.5 w-3.5" />}
           {copied ? "已复制" : "复制"}
-        </button>
-      </div>
-      <pre className="flex-1 overflow-auto px-4 py-3 font-mono text-[12.5px] leading-relaxed text-ink-800 dark:text-ink-200 whitespace-pre">
-        {text}
-      </pre>
-    </div>
+        </Button>
+      </CardHeader>
+      <ScrollArea className="flex-1">
+        <pre className="px-4 py-3 font-mono text-[12.5px] leading-relaxed text-ink-800 dark:text-ink-200 whitespace-pre">
+          {text}
+        </pre>
+      </ScrollArea>
+    </Card>
   );
 }
