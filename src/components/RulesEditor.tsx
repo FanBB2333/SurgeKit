@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { RULE_TYPES, RuleItem } from "../types";
+import { BulkImportDialog } from "./BulkImportDialog";
 
 interface Props {
   rules: RuleItem[];
@@ -10,6 +11,7 @@ interface Props {
 
 export function RulesEditor({ rules, policies, onChange, highlightIndex }: Props) {
   const [query, setQuery] = useState("");
+  const [bulkOpen, setBulkOpen] = useState(false);
 
   const filtered = useMemo(() => {
     if (!query.trim()) return rules.map((r, i) => ({ r, i }));
@@ -57,6 +59,7 @@ export function RulesEditor({ rules, policies, onChange, highlightIndex }: Props
         />
         <span className="text-xs text-ink-500">{rules.length} 条</span>
         <div className="flex-1" />
+        <button className="btn" onClick={() => setBulkOpen(true)}>批量导入</button>
         <button className="btn" onClick={add}>+ 添加规则</button>
       </div>
 
@@ -137,6 +140,14 @@ export function RulesEditor({ rules, policies, onChange, highlightIndex }: Props
           <option key={p} value={p} />
         ))}
       </datalist>
+
+      <BulkImportDialog
+        open={bulkOpen}
+        defaultPolicy={policies[0] ?? "DIRECT"}
+        policies={policies}
+        onClose={() => setBulkOpen(false)}
+        onImport={(items) => onChange([...rules, ...items])}
+      />
     </div>
   );
 }
