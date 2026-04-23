@@ -12,6 +12,8 @@ import { RuleTester } from "./components/RuleTester";
 import { RawPreview } from "./components/RawPreview";
 import { ConfirmDialog } from "./components/ConfirmDialog";
 import { RecentMenu } from "./components/RecentMenu";
+import { IssuesBanner } from "./components/IssuesBanner";
+import { validate } from "./validate";
 
 type TabId =
   | "general"
@@ -70,6 +72,15 @@ export default function App() {
     (next: SurgeConfig) => history.set(next),
     [history]
   );
+
+  const issues = useMemo(() => validate(config), [config]);
+  const errorCount = issues.filter((i) => i.level === "error").length;
+  const warnCount = issues.filter((i) => i.level === "warn").length;
+
+  const jumpToRule = (i: number) => {
+    setTab("rule");
+    setHighlight(i);
+  };
 
   const policies = useMemo(() => {
     const set = new Set<string>(["DIRECT", "REJECT"]);
@@ -215,6 +226,30 @@ export default function App() {
           </button>
         </div>
 
+        {(errorCount > 0 || warnCount > 0) && (
+          <button
+            className="btn btn-ghost text-xs gap-1.5"
+            onClick={() => {
+              const first = issues.find((i) => i.scope === "rule" && i.index !== undefined);
+              if (first) jumpToRule(first.index!);
+            }}
+            title="查看配置问题"
+          >
+            {errorCount > 0 && (
+              <span className="inline-flex items-center gap-1 text-red-500">
+                <span className="w-1.5 h-1.5 rounded-full bg-red-500" />
+                {errorCount}
+              </span>
+            )}
+            {warnCount > 0 && (
+              <span className="inline-flex items-center gap-1 text-amber-500">
+                <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
+                {warnCount}
+              </span>
+            )}
+          </button>
+        )}
+
         <div className="w-px h-5 bg-ink-200 dark:bg-ink-800 mx-1" />
 
         <button className="btn" onClick={onLoadSample} title="载入示例">
@@ -266,7 +301,7 @@ export default function App() {
                     ].join(" ")}
                     onClick={() => {
                       setTab(t.id);
-                      setHighlight(null);
+                      if (t.id !== "rule") setHighlight(null);
                     }}
                   >
                     <span className="flex-1 text-left">{t.label}</span>
@@ -294,6 +329,7 @@ export default function App() {
               <>
                 <h2 className="text-base font-semibold">[General]</h2>
                 <p className="text-sm text-ink-500">通用配置，如 DNS / 日志级别 / 代理绕过等</p>
+                <IssuesBanner issues={issues} scope="general" />
                 <KVTable
                   rows={config.general}
                   onChange={(general) => mutate({ ...config, general })}
@@ -315,6 +351,7 @@ export default function App() {
               <>
                 <h2 className="text-base font-semibold">[Proxy]</h2>
                 <p className="text-sm text-ink-500">代理节点。右侧保存节点定义原文（ss, vmess, trojan 等）</p>
+                <IssuesBanner issues={issues} scope="proxy" />
                 <NamedList
                   label="节点"
                   items={config.proxy}
@@ -327,6 +364,7 @@ export default function App() {
               <>
                 <h2 className="text-base font-semibold">[Proxy Group]</h2>
                 <p className="text-sm text-ink-500">策略组：select / url-test / fallback / load-balance</p>
+                <IssuesBanner issues={issues} scope="group" />
                 <NamedList
                   label="策略组"
                   items={config.proxy_group}
@@ -339,6 +377,7 @@ export default function App() {
               <>
                 <h2 className="text-base font-semibold">[Rule]</h2>
                 <p className="text-sm text-ink-500">规则按顺序匹配，FINAL 作为兜底</p>
+                <IssuesBanner issues={issues} scope="rule" onJumpToRule={jumpToRule} />
                 <RulesEditor
                   rules={config.rule}
                   policies={policies}
@@ -353,13 +392,7 @@ export default function App() {
                 <p className="text-sm text-ink-500">
                   对当前规则列表按顺序匹配，定位到第一条命中项
                 </p>
-                <RuleTester
-                  rules={config.rule}
-                  onJumpTo={(i) => {
-                    setTab("rule");
-                    setHighlight(i);
-                  }}
-                />
+                <RuleTester rules={config.rule} onJumpTo={jumpToRule} />
               </>
             )}
             {tab === "other" && (

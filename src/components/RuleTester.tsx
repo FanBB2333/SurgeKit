@@ -9,16 +9,27 @@ interface Props {
 
 const PRESETS = [
   "https://www.google.com/search?q=x",
-  "https://www.apple.com",
-  "https://www.netflix.com",
+  "https://www.apple.com port:443",
+  "www.netflix.com process:Safari",
   "192.168.1.23",
-  "8.8.8.8",
+  "2001:4860:4860::8888",
+  "https://api.example.com port:443 protocol:tls",
+  "geoip:CN",
+];
+
+const TOKEN_HINTS: { token: string; desc: string }[] = [
+  { token: "port:443", desc: "目标端口 (DEST-PORT)" },
+  { token: "protocol:tls", desc: "协议 (PROTOCOL)" },
+  { token: "process:Safari", desc: "进程名 (PROCESS-NAME)" },
+  { token: "ua:Mozilla/5.0", desc: "User-Agent" },
+  { token: "geoip:CN", desc: "GEOIP 标签" },
 ];
 
 export function RuleTester({ rules, onJumpTo }: Props) {
   const [input, setInput] = useState("");
   const [result, setResult] = useState<MatchResult | null>(null);
   const [history, setHistory] = useState<{ q: string; r: MatchResult }[]>([]);
+  const [showHint, setShowHint] = useState(false);
 
   const run = async (value?: string) => {
     const q = (value ?? input).trim();
@@ -31,11 +42,20 @@ export function RuleTester({ rules, onJumpTo }: Props) {
   return (
     <div className="space-y-4">
       <div className="card p-4 space-y-3">
-        <div className="section-title">规则测试</div>
+        <div className="flex items-center">
+          <div className="section-title">规则测试</div>
+          <div className="flex-1" />
+          <button
+            className="text-xs text-ink-500 hover:text-accent"
+            onClick={() => setShowHint((v) => !v)}
+          >
+            {showHint ? "隐藏语法" : "查看语法"}
+          </button>
+        </div>
         <div className="flex gap-2">
           <input
             className="input input-mono flex-1"
-            placeholder="输入域名、URL 或 IP，如 www.github.com"
+            placeholder="域名、URL、IPv4/IPv6，或附加 port: protocol: process: ua: geoip:"
             value={input}
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={(e) => {
@@ -44,6 +64,22 @@ export function RuleTester({ rules, onJumpTo }: Props) {
           />
           <button className="btn btn-primary" onClick={() => run()}>测试</button>
         </div>
+
+        {showHint && (
+          <div className="border-t border-ink-100 dark:border-ink-800/60 pt-3 space-y-1.5 text-xs">
+            <div className="text-ink-500">支持组合 token，如 <span className="font-mono text-ink-700 dark:text-ink-200">https://x.com port:443 process:curl</span></div>
+            <ul className="grid grid-cols-2 gap-x-3 gap-y-1 mt-1">
+              {TOKEN_HINTS.map((h) => (
+                <li key={h.token} className="flex gap-2">
+                  <span className="chip">{h.token}</span>
+                  <span className="text-ink-500">{h.desc}</span>
+                </li>
+              ))}
+            </ul>
+            <div className="text-ink-400 pt-1">注：RULE-SET 规则无法本地评估，会被跳过。</div>
+          </div>
+        )}
+
         <div className="flex flex-wrap gap-1.5">
           {PRESETS.map((p) => (
             <button
