@@ -109,14 +109,14 @@ export function ConfigMenu({
             </span>
           </DropdownMenuSubTrigger>
           <DropdownMenuPortal>
-            <DropdownMenuSubContent className="w-[340px] p-0">
-              <DropdownMenuLabel className="px-3 py-2 text-[11px] uppercase tracking-wider text-ink-400">
-                Auto-detected ({customDir ?? "~/Library/Application Support/Surge/Profiles"})
+            <DropdownMenuSubContent className="w-[360px] p-1">
+              <DropdownMenuLabel className="px-2 py-1.5 text-[11px] uppercase tracking-wider text-ink-400 truncate">
+                {customDir ?? "~/Library/Application Support/Surge/Profiles"}
               </DropdownMenuLabel>
               <DropdownMenuSeparator />
               {profiles.length === 0 && (
-                <div className="px-3 py-4 text-sm text-ink-400 text-center">
-                  {loading ? "Scanning…" : "No .conf files found in profiles directory"}
+                <div className="px-2 py-4 text-sm text-ink-400 text-center">
+                  {loading ? "Scanning…" : "No .conf files found"}
                 </div>
               )}
               <ScrollArea className="max-h-[280px]">
@@ -124,10 +124,12 @@ export function ConfigMenu({
                   <DropdownMenuItem
                     key={p.path}
                     onClick={() => onPick(p.path)}
-                    className="flex flex-col items-start gap-0 py-1.5"
+                    className="flex flex-col items-start gap-0.5 py-1.5"
                   >
-                    <span className="font-medium text-sm">{p.name}</span>
-                    <span className="text-[11px] text-ink-400 font-mono truncate w-full">
+                    <span className="font-medium text-sm leading-tight truncate w-full">
+                      {p.name}
+                    </span>
+                    <span className="text-[11px] text-ink-400 font-mono leading-tight truncate w-full">
                       {p.path}
                     </span>
                   </DropdownMenuItem>
@@ -147,16 +149,18 @@ export function ConfigMenu({
               </span>
             </DropdownMenuSubTrigger>
             <DropdownMenuPortal>
-              <DropdownMenuSubContent className="w-[340px] p-0">
+              <DropdownMenuSubContent className="w-[360px] p-1">
                 <ScrollArea className="max-h-[280px]">
                   {recent.map((p) => (
                     <DropdownMenuItem
                       key={p}
                       onClick={() => onPick(p)}
-                      className="flex flex-col items-start gap-0 py-1.5"
+                      className="flex flex-col items-start gap-0.5 py-1.5"
                     >
-                      <span className="font-medium text-sm">{basename(p)}</span>
-                      <span className="text-[11px] text-ink-400 font-mono truncate w-full">
+                      <span className="font-medium text-sm leading-tight truncate w-full">
+                        {basename(p)}
+                      </span>
+                      <span className="text-[11px] text-ink-400 font-mono leading-tight truncate w-full">
                         {p}
                       </span>
                     </DropdownMenuItem>
