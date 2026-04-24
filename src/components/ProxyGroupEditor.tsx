@@ -9,6 +9,7 @@ import {
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { AddMemberCombobox } from "./AddMemberCombobox";
 import {
   Select,
   SelectContent,
@@ -27,7 +28,6 @@ interface Props {
 
 export function ProxyGroupEditor({ items, availablePolicies, onChange }: Props) {
   const [rawMode, setRawMode] = useState<Set<number>>(new Set());
-  const [newMember, setNewMember] = useState<Record<number, string>>({});
 
   const update = (i: number, patch: Partial<ProxyGroupItem>) =>
     onChange(items.map((it, idx) => (idx === i ? { ...it, ...patch } : it)));
@@ -68,7 +68,6 @@ export function ProxyGroupEditor({ items, availablePolicies, onChange }: Props) 
           if (!trimmed) return;
           if (g.members.includes(trimmed)) return;
           writeStruct({ members: [...g.members, trimmed] });
-          setNewMember((m) => ({ ...m, [i]: "" }));
         };
         const removeMember = (mi: number) =>
           writeStruct({ members: g.members.filter((_, idx) => idx !== mi) });
@@ -197,29 +196,12 @@ export function ProxyGroupEditor({ items, availablePolicies, onChange }: Props) 
                         </button>
                       </span>
                     ))}
-                    <Input
-                      mono
-                      className="w-[200px] h-7"
-                      list={`policy-list-${i}`}
-                      placeholder="+ Add member"
-                      value={newMember[i] ?? ""}
-                      onChange={(e) => setNewMember((m) => ({ ...m, [i]: e.target.value }))}
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter") {
-                          addMember(newMember[i] ?? "");
-                        }
-                      }}
-                      onBlur={() => {
-                        if ((newMember[i] ?? "").trim()) addMember(newMember[i] ?? "");
-                      }}
+                    <AddMemberCombobox
+                      options={availablePolicies}
+                      existing={g.members}
+                      onAdd={addMember}
+                      placeholder="Add member"
                     />
-                    <datalist id={`policy-list-${i}`}>
-                      {availablePolicies
-                        .filter((p) => !g.members.includes(p))
-                        .map((p) => (
-                          <option key={p} value={p} />
-                        ))}
-                    </datalist>
                   </div>
                 </div>
 
