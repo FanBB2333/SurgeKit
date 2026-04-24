@@ -319,13 +319,13 @@ export default function App() {
           IS_MAC && "pl-20" // leave room for traffic lights
         )}
       >
-        <div className="flex items-center gap-2 select-none" data-no-drag>
-          <div className="w-6 h-6 rounded-md bg-gradient-to-br from-accent to-accent-hover flex items-center justify-center text-white text-xs font-bold shadow-card">
+        <div data-tauri-drag-region className="flex items-center gap-2 select-none">
+          <div data-tauri-drag-region className="w-6 h-6 rounded-md bg-gradient-to-br from-accent to-accent-hover flex items-center justify-center text-white text-xs font-bold shadow-card">
             S
           </div>
-          <div className="font-semibold tracking-tight text-ink-800 dark:text-ink-100">SurgeKit</div>
+          <div data-tauri-drag-region className="font-semibold tracking-tight text-ink-800 dark:text-ink-100">SurgeKit</div>
         </div>
-        <Separator orientation="vertical" className="h-5 mx-2" />
+        <Separator data-tauri-drag-region orientation="vertical" className="h-5 mx-2" />
         <ConfigMenu
           fileBaseName={fileBaseName}
           dirty={dirty}
@@ -341,10 +341,10 @@ export default function App() {
         />
 
         {/* spacer (drag region) */}
-        <div className="flex-1 self-stretch" />
+        <div data-tauri-drag-region className="flex-1 self-stretch" />
 
         {/* All toolbar buttons normalized to h-8 */}
-        <div className="flex items-center gap-0.5" data-no-drag>
+        <div className="flex items-center gap-0.5">
           <Tooltip>
             <TooltipTrigger asChild>
               <Button variant="ghost" size="icon" className="h-8 w-8 text-ink-500" onClick={history.undo} disabled={!history.canUndo}>
@@ -364,8 +364,8 @@ export default function App() {
         </div>
 
         {(errorCount > 0 || warnCount > 0) && (
-          <div data-no-drag className="flex items-center">
-            <Separator orientation="vertical" className="h-5 mx-1" />
+          <div className="flex items-center">
+            <Separator data-tauri-drag-region orientation="vertical" className="h-5 mx-1" />
             <Button
               variant="ghost"
               size="default"
@@ -392,10 +392,10 @@ export default function App() {
           </div>
         )}
 
-        <Separator orientation="vertical" className="h-5 mx-1" data-no-drag />
+        <Separator data-tauri-drag-region orientation="vertical" className="h-5 mx-1" />
 
         {/* File actions — all h-8 */}
-        <div className="flex items-center gap-1" data-no-drag>
+        <div className="flex items-center gap-1">
           <Button variant="outline" size="default" className="h-8 px-2.5 text-xs" onClick={onLoadSample}>Sample</Button>
           <div className="flex items-stretch">
             <Button variant="outline" size="default" className="h-8 px-2.5 text-xs rounded-r-none border-r-0" onClick={onOpen}>Open</Button>
@@ -406,10 +406,10 @@ export default function App() {
           <OpenInIdeMenu path={path} onFlash={flash} />
         </div>
 
-        <Separator orientation="vertical" className="h-5 mx-1" data-no-drag />
+        <Separator data-tauri-drag-region orientation="vertical" className="h-5 mx-1" />
 
         {/* View / auto-save */}
-        <div className="flex items-center gap-0.5" data-no-drag>
+        <div className="flex items-center gap-0.5">
           <Tooltip>
             <TooltipTrigger asChild>
               <Button
